@@ -4,7 +4,9 @@ const Storage = {
     TRAININGS: 'wednesday_trainings_v1',
     USER_DATA: 'wednesday_userdata_v1',
     CHECKLIST: 'wednesday_checklist_v1',
-    SELECTED_IMP: 'wednesday_selected_imp_v1'
+    SELECTED_IMP: 'wednesday_selected_imp_v1',
+    PHONES: 'wednesday_phones_v1',
+    ZOOMS: 'wednesday_zooms_v1'
   },
 
   saveSchools(data) {
@@ -23,7 +25,6 @@ const Storage = {
     return JSON.parse(localStorage.getItem(this.KEYS.TRAININGS) || '{}');
   },
 
-  // שמירת טלפונים וסטטוסים אישיים לפי סמל מוסד
   getUserSchoolData() {
     return JSON.parse(localStorage.getItem(this.KEYS.USER_DATA) || '{}');
   },
@@ -42,7 +43,6 @@ const Storage = {
     return localStorage.getItem(this.KEYS.SELECTED_IMP) || 'ALL';
   },
 
-  // צ'ק ליסט יומי
   getChecklist() {
     const saved = localStorage.getItem(this.KEYS.CHECKLIST);
     if (saved) return JSON.parse(saved);
@@ -54,5 +54,21 @@ const Storage = {
 
   saveChecklist(list) {
     localStorage.setItem(this.KEYS.CHECKLIST, JSON.stringify(list));
+  },
+
+  getPhones() {
+    return JSON.parse(localStorage.getItem(this.KEYS.PHONES) || '[]');
+  },
+
+  savePhones(list) {
+    localStorage.setItem(this.KEYS.PHONES, JSON.stringify(list));
+  },
+
+  getZooms() {
+    return JSON.parse(localStorage.getItem(this.KEYS.ZOOMS) || '[]');
+  },
+
+  saveZooms(list) {
+    localStorage.setItem(this.KEYS.ZOOMS, JSON.stringify(list));
   }
 };
