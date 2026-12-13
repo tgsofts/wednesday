@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wednesday | ניהול הטמעות 720</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://sheetjs.com"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <h1>wednesday</h1>
+      <span class="badge-720">פרויקט 720</span>
+    </div>
+    <button id="shareBtn" class="btn btn-share" title="שלח לחבר">📤 שלח לחבר</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="schoolsTab">🏫 בתי הספר שלי</button>
+    <button class="tab-btn" data-tab="checklistTab">✅ צ'ק-ליסט יומי</button>
+  </nav>
+
+  <main class="container">
+    
+    <!-- טאב 1: בתי ספר -->
+    <section id="schoolsTab" class="tab-content active">
+      
+      <!-- אזור טעינת אקסלים -->
+      <div class="upload-bar">
+        <label class="upload-box">
+          <span>📂 <strong>קובץ 1:</strong> בתי ספר ומטמיעים</span>
+          <small id="schoolsFileStatus">טרם נטען קובץ</small>
+          <input type="file" id="schoolsFileInput" accept=".xlsx,.xls,.csv" hidden />
+        </label>
+
+        <label class="upload-box">
+          <span>🎓 <strong>קובץ 2:</strong> אקסל הדרכות</span>
+          <small id="trainingsFileStatus">טרם נטען קובץ</small>
+          <input type="file" id="trainingsFileInput" accept=".xlsx,.xls,.csv" hidden />
+        </label>
+      </div>
+
+      <!-- סרגל סינון וחיפוש -->
+      <div class="filters-card">
+        <div class="filter-group">
+          <label for="implementerSelect">👤 בחר מטמיע:</label>
+          <select id="implementerSelect">
+            <option value="ALL">כל המטמיעים</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="searchInput">🔍 חיפוש חופשי:</label>
+          <input type="text" id="searchInput" placeholder="שם בית ספר, סמל מוסד או יישוב..." />
+        </div>
+
+        <div class="filter-toggles">
+          <button id="onlyTrainedBtn" class="toggle-btn active">🎓 עברו הדרכה בלבד (מוכן לפנייה)</button>
+          <button id="onlyPendingBtn" class="toggle-btn">⏳ טרם טופלו</button>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="statsBar">מציג 0 בתי ספר</div>
+
+      <!-- רשימת בתי הספר (טבלה במחשב / כרטיסיות בנייד) -->
+      <div id="schoolsList" class="schools-grid"></div>
+    </section>
+
+    <!-- טאב 2: צ'ק-ליסט יומי -->
+    <section id="checklistTab" class="tab-content">
+      <div class="checklist-card">
+        <div class="checklist-header">
+          <h2>📋 דוחות ואקסלים למילוי יומי</h2>
+          <button id="resetChecklistBtn" class="btn btn-outline">🔄 איפוס יום חדש</button>
+        </div>
+
+        <form id="addTaskForm" class="add-task-form">
+          <input type="text" id="newTaskInput" placeholder="הוסף שם אקסל / משימה יומית..." required />
+          <button type="submit" class="btn btn-primary">+ הוסף</button>
+        </form>
+
+        <ul id="checklistItems" class="checklist-list"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>tgsofts</span> • 
+    <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a> • 
+    <a href="tel:0525914007">0525914007</a>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="storage.js"></script>
+  <script src="excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
