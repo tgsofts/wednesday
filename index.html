@@ -79,7 +79,7 @@
       <div id="schoolsList" class="schools-grid"></div>
     </section>
 
-    <!-- טאב 2: צ'ק-ליסט יומי -->
+        <!-- טאב 2: צ'ק-ליסט יומי -->
     <section id="checklistTab" class="tab-content">
       <div class="checklist-card">
         <div class="checklist-header">
@@ -87,8 +87,9 @@
           <button id="resetChecklistBtn" class="btn btn-outline">🔄 איפוס יום חדש</button>
         </div>
 
-        <form id="addTaskForm" class="add-task-form">
-          <input type="text" id="newTaskInput" placeholder="הוסף שם אקסל / משימה יומית..." required />
+        <form id="addTaskForm" class="multi-input-form">
+          <input type="text" id="newTaskInput" placeholder="שם האקסל / משימה יומית..." required />
+          <input type="url" id="newTaskLinkInput" placeholder="קישור לאקסל (אופציונלי)..." />
           <button type="submit" class="btn btn-primary">+ הוסף</button>
         </form>
 
