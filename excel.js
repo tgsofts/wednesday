@@ -82,31 +82,46 @@ const ExcelParser = {
             const semelKey = this.findKey(keys, ['סמל מוסד', 'semel', 'סמל']);
             const contactKey = this.findKey(keys, ['שם המורה', 'שם מלא', 'איש קשר', 'מדריך']);
             const dateKey = this.findKey(keys, ['תאריך הדרכה', 'תאריך', 'מועד']);
+            const dayKey = this.findKey(keys, ['יום']);
             const timeKey = this.findKey(keys, ['שעה']);
+            const providerKey = this.findKey(keys, ['ספק']);
             const attendedKey = this.findKey(keys, ['נכח/ה בהדרכה', 'נכח', 'נוכחות']);
 
             rows.forEach(r => {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // נפסול שורה רק אם כתוב במפורש "לא" או "בוטל" בעמודת הנוכחות
+              // 1. בדיקת נוכחות גמישה
               if (attendedKey) {
                 const attVal = String(r[attendedKey] || '').trim().toLowerCase();
-                if (attVal === 'לא' || attVal === 'no' || attVal === 'false' || attVal.includes('בוטל')) {
+                if (!attVal || attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal === '-' || attVal.includes('בוטל')) {
                   return;
                 }
               }
 
-              const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
+              // 2. בדיקה שתאריך ההדרכה אכן מלא ולא ריק
               const datePart = dateKey ? String(r[dateKey] || '').trim() : '';
+              if (dateKey && (!datePart || datePart === '-' || datePart.includes('טרם'))) {
+                return;
+              }
+
+              const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
+              const dayPart = dayKey ? String(r[dayKey] || '').trim() : '';
               const timePart = timeKey ? String(r[timeKey] || '').trim() : '';
-              const fullDate = [datePart, timePart].filter(Boolean).join(' ');
+              const providerPart = providerKey ? String(r[providerKey] || '').trim() : '';
+
+              const fullDetails = [
+                datePart,
+                dayPart ? `יום ${dayPart}` : '',
+                timePart,
+                providerPart ? `(${providerPart})` : ''
+              ].filter(Boolean).join(' ');
 
               if (!trainingsMap[semel]) {
                 trainingsMap[semel] = {
                   trained: true,
                   contactName: teacher,
-                  date: fullDate
+                  date: fullDetails
                 };
               } else {
                 if (teacher && !trainingsMap[semel].contactName.includes(teacher)) {
