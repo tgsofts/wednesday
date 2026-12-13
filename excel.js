@@ -12,6 +12,36 @@ const ExcelParser = {
     return null;
   },
 
+  // המרת תאריך מאקסל (מספר סידורי או טקסט) לאובייקט תאריך ותצוגה קריאה
+  parseExcelDate(val) {
+    if (val === undefined || val === null || val === '') return null;
+
+    // אם אקסל החזיר מספר סידורי (למשל 46384)
+    if (typeof val === 'number' && val > 20000) {
+      const dateObj = new Date(Math.round((val - 25569) * 86400 * 1000));
+      const d = String(dateObj.getUTCDate()).padStart(2, '0');
+      const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+      const y = dateObj.getUTCFullYear();
+      return { dateObj, formatted: `${d}.${m}.${y}` };
+    }
+
+    const str = String(val).trim();
+    if (!str || str === '-' || str.includes('טרם')) return null;
+
+    // ניסיון לפענח טקסט בפורמט DD.MM.YYYY או DD/MM/YYYY
+    const match = str.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);
+    if (match) {
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10) - 1;
+      let year = parseInt(match[3], 10);
+      if (year < 100) year += 2000;
+      const dateObj = new Date(Date.UTC(year, month, day));
+      return { dateObj, formatted: str };
+    }
+
+    return { dateObj: null, formatted: str };
+  },
+
   sheetToCleanJson(sheet) {
     const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
     let headerRowIndex = 0;
@@ -77,6 +107,10 @@ const ExcelParser = {
           const rows = this.sheetToCleanJson(sheet);
           const trainingsMap = {};
 
+          // סוף היום הנוכחי (כדי לסנן הדרכות עתידיות שטרם התקיימו)
+          const endOfToday = new Date();
+          endOfToday.setHours(23, 59, 59, 999);
+
           if (rows.length) {
             const keys = Object.keys(rows[0]);
             const semelKey = this.findKey(keys, ['סמל מוסד', 'semel', 'סמל']);
@@ -85,15 +119,25 @@ const ExcelParser = {
             const dayKey = this.findKey(keys, ['יום']);
             const timeKey = this.findKey(keys, ['שעה']);
             const providerKey = this.findKey(keys, ['ספק']);
+            const attendedKey = this.findKey(keys, ['נכח/ה בהדרכה', 'נכח', 'נוכחות']);
 
             rows.forEach(r => {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // בדיקה שתאריך ההדרכה מלא (אם קיימת עמודת תאריך)
-              const datePart = dateKey ? String(r[dateKey] || '').trim() : '';
-              if (dateKey && (!datePart || datePart === '-' || datePart.includes('טרם'))) {
-                return;
+              // 1. אם קיימת עמודת נוכחות - חייב להיות בה ערך חיובי (לא ריק ולא "לא")
+              if (attendedKey) {
+                const attVal = String(r[attendedKey] || '').trim().toLowerCase();
+                if (!attVal || attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal === '-' || attVal.includes('בוטל')) {
+                  return;
+                }
+              }
+
+              // 2. פענוח תאריך ההדרכה ווידוא שהוא לא ריק ולא בעתיד
+              const parsedDate = dateKey ? this.parseExcelDate(r[dateKey]) : null;
+              if (dateKey && !parsedDate) return;
+              if (parsedDate && parsedDate.dateObj && parsedDate.dateObj > endOfToday) {
+                return; // ההדרכה מתוכננת לעתיד ועדיין לא התקיימה
               }
 
               const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
@@ -102,7 +146,7 @@ const ExcelParser = {
               const providerPart = providerKey ? String(r[providerKey] || '').trim() : '';
 
               const fullDetails = [
-                datePart,
+                parsedDate ? parsedDate.formatted : '',
                 dayPart ? `יום ${dayPart}` : '',
                 timePart,
                 providerPart ? `(${providerPart})` : ''
