@@ -12,11 +12,9 @@ const ExcelParser = {
     return null;
   },
 
-  // המרת תאריך מאקסל (מספר סידורי או טקסט) לאובייקט תאריך ותצוגה קריאה
   parseExcelDate(val) {
     if (val === undefined || val === null || val === '') return null;
 
-    // אם אקסל החזיר מספר סידורי (למשל 46384)
     if (typeof val === 'number' && val > 20000) {
       const dateObj = new Date(Math.round((val - 25569) * 86400 * 1000));
       const d = String(dateObj.getUTCDate()).padStart(2, '0');
@@ -28,7 +26,6 @@ const ExcelParser = {
     const str = String(val).trim();
     if (!str || str === '-' || str.includes('טרם')) return null;
 
-    // ניסיון לפענח טקסט בפורמט DD.MM.YYYY או DD/MM/YYYY
     const match = str.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);
     if (match) {
       const day = parseInt(match[1], 10);
@@ -107,7 +104,6 @@ const ExcelParser = {
           const rows = this.sheetToCleanJson(sheet);
           const trainingsMap = {};
 
-          // סוף היום הנוכחי (כדי לסנן הדרכות עתידיות שטרם התקיימו)
           const endOfToday = new Date();
           endOfToday.setHours(23, 59, 59, 999);
 
@@ -125,19 +121,19 @@ const ExcelParser = {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // 1. אם קיימת עמודת נוכחות - חייב להיות בה ערך חיובי (לא ריק ולא "לא")
+              // פוסלים רק אם כתוב במפורש "לא" או "בוטל" בעמודת הנוכחות
               if (attendedKey) {
                 const attVal = String(r[attendedKey] || '').trim().toLowerCase();
-                if (!attVal || attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal === '-' || attVal.includes('בוטל')) {
+                if (attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal.includes('בוטל')) {
                   return;
                 }
               }
 
-              // 2. פענוח תאריך ההדרכה ווידוא שהוא לא ריק ולא בעתיד
+              // תאריך ההדרכה חייב להיות מלא ומהעבר/היום (לא ריק ולא בעתיד)
               const parsedDate = dateKey ? this.parseExcelDate(r[dateKey]) : null;
               if (dateKey && !parsedDate) return;
               if (parsedDate && parsedDate.dateObj && parsedDate.dateObj > endOfToday) {
-                return; // ההדרכה מתוכננת לעתיד ועדיין לא התקיימה
+                return;
               }
 
               const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
