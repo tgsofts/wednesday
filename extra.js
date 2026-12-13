@@ -7,12 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
-  function formatWa(phone) {
+    function formatWa(phone) {
     const digits = phone.replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return `https://wa.me{intl}`;
+    return 'https://wa.me' + '/' + intl;
   }
+
 
   // --- ייצוא גיבוי מלא (JSON) ---
   document.getElementById('exportBackupBtn').addEventListener('click', () => {
