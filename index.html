@@ -19,7 +19,15 @@
       <h1>wednesday</h1>
       <span class="badge-720">פרויקט 720</span>
     </div>
-    <button id="shareBtn" class="btn btn-share" title="שלח לחבר">📤 שלח לחבר</button>
+
+    <div class="header-actions">
+      <button id="exportBackupBtn" class="btn btn-outline" title="ייצוא גיבוי">💾 ייצוא</button>
+      <label class="btn btn-outline" title="ייבוא גיבוי" style="cursor:pointer;">
+        📥 ייבוא
+        <input type="file" id="importBackupInput" accept=".json" hidden />
+      </label>
+      <button id="shareBtn" class="btn btn-share" title="שלח לחבר">📤 שלח לחבר</button>
+    </div>
   </header>
 
   <nav class="tabs">
