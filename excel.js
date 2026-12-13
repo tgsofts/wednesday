@@ -39,19 +39,21 @@ const ExcelParser = {
     return { dateObj: null, formatted: str };
   },
 
-  sheetToCleanJson(sheet) {
-    const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-    let headerRowIndex = 0;
+  // סורק את כל הגיליונות וכל השורות כדי למצוא את הטבלה האמיתית
+  workbookToCleanJson(wb) {
+    for (const sheetName of wb.SheetNames) {
+      const sheet = wb.Sheets[sheetName];
+      const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
-    for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
-      const rowStr = rawRows[i].join(' ');
-      if (rowStr.includes('סמל') || rowStr.toLowerCase().includes('semel')) {
-        headerRowIndex = i;
-        break;
+      for (let i = 0; i < rawRows.length; i++) {
+        const rowStr = rawRows[i].join(' ');
+        if (rowStr.includes('סמל') || rowStr.toLowerCase().includes('semel')) {
+          return XLSX.utils.sheet_to_json(sheet, { range: i, defval: '' });
+        }
       }
     }
-
-    return XLSX.utils.sheet_to_json(sheet, { range: headerRowIndex, defval: '' });
+    // גיבוי: גיליון ראשון משורה ראשונה
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
   },
 
   parseSchoolsFile(file) {
@@ -60,8 +62,7 @@ const ExcelParser = {
       reader.onload = (e) => {
         try {
           const wb = XLSX.read(e.target.result, { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = this.sheetToCleanJson(sheet);
+          const rows = this.workbookToCleanJson(wb);
           if (!rows.length) return resolve([]);
 
           const keys = Object.keys(rows[0]);
@@ -100,8 +101,7 @@ const ExcelParser = {
       reader.onload = (e) => {
         try {
           const wb = XLSX.read(e.target.result, { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = this.sheetToCleanJson(sheet);
+          const rows = this.workbookToCleanJson(wb);
           const trainingsMap = {};
 
           const endOfToday = new Date();
@@ -121,7 +121,6 @@ const ExcelParser = {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // פוסלים רק אם כתוב במפורש "לא" או "בוטל" בעמודת הנוכחות
               if (attendedKey) {
                 const attVal = String(r[attendedKey] || '').trim().toLowerCase();
                 if (attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal.includes('בוטל')) {
@@ -129,7 +128,6 @@ const ExcelParser = {
                 }
               }
 
-              // תאריך ההדרכה חייב להיות מלא ומהעבר/היום (לא ריק ולא בעתיד)
               const parsedDate = dateKey ? this.parseExcelDate(r[dateKey]) : null;
               if (dateKey && !parsedDate) return;
               if (parsedDate && parsedDate.dateObj && parsedDate.dateObj > endOfToday) {
