@@ -12,11 +12,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const onlyTrainedBtn = document.getElementById('onlyTrainedBtn');
   const onlyPendingBtn = document.getElementById('onlyPendingBtn');
 
-  function formatWhatsAppUrl(phone) {
+  function formatWhatsAppUrl(phone, messageText) {
     const digits = phone.replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return 'https://wa.me' + '/' + intl;
+    const encodedMsg = messageText ? '?text=' + encodeURIComponent(messageText) : '';
+    return 'https://wa.me' + '/' + intl + encodedMsg;
+  }
+
+  function buildWhatsAppMessage(school, rawTeacherName) {
+    // חילוץ השם הפרטי של המורה מתוך הטקסט המלא
+    const cleanFullName = (rawTeacherName || '').split('[')[0].split('|')[0].split(',')[0].trim();
+    const firstName = cleanFullName ? cleanFullName.split(' ')[0] : '';
+    const greeting = firstName ? `היי ${firstName}` : 'היי';
+
+    const impName = (school.implementer && school.implementer !== 'לא משויך') ? school.implementer : '';
+    const intro = impName ? `כאן ${impName} מצוות ההטמעה` : 'פנייה מצוות ההטמעה';
+
+    return `${greeting}, ${intro} של פרויקט 720. ראיתי שעברתם הדרכה ב${school.name} (סמל ${school.semel}), אשמח לתאם שיחה קצרה להמשך ההטמעה 😊`;
   }
 
   function formatWazeUrl(schoolName, city, address) {
@@ -138,7 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('div');
       card.className = `school-card ${isTrained ? 'trained' : ''} ${isDone ? 'done' : ''}`;
 
-      const waUrl = formatWhatsAppUrl(phone);
+      const waMsg = buildWhatsAppMessage(s, teacherName);
+      const waUrl = formatWhatsAppUrl(phone, waMsg);
       const wazeUrl = formatWazeUrl(s.name, s.city, s.address);
       const fullLocation = [s.city, s.address].filter(Boolean).join(' • ');
 
