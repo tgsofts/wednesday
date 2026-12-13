@@ -16,7 +16,7 @@ const ExcelParser = {
     const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
     let headerRowIndex = 0;
 
-    for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
+    for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
       const rowStr = rawRows[i].join(' ');
       if (rowStr.includes('סמל') || rowStr.toLowerCase().includes('semel')) {
         headerRowIndex = i;
@@ -89,10 +89,10 @@ const ExcelParser = {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // בדיקה אם קיימת עמודת נוכחות - אם כתוב "לא" או "0", לא נסמן כעבר הדרכה
+              // נפסול שורה רק אם כתוב במפורש "לא" או "בוטל" בעמודת הנוכחות
               if (attendedKey) {
-                const attVal = String(r[attendedKey] || '').trim();
-                if (!attVal || attVal === 'לא' || attVal === '0' || attVal.toLowerCase() === 'false') {
+                const attVal = String(r[attendedKey] || '').trim().toLowerCase();
+                if (attVal === 'לא' || attVal === 'no' || attVal === 'false' || attVal.includes('בוטל')) {
                   return;
                 }
               }
@@ -109,7 +109,6 @@ const ExcelParser = {
                   date: fullDate
                 };
               } else {
-                // אם יש כמה מורים מאותו בית ספר, נוסיף אותם לרשימה
                 if (teacher && !trainingsMap[semel].contactName.includes(teacher)) {
                   trainingsMap[semel].contactName += `, ${teacher}`;
                 }
