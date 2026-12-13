@@ -85,21 +85,12 @@ const ExcelParser = {
             const dayKey = this.findKey(keys, ['יום']);
             const timeKey = this.findKey(keys, ['שעה']);
             const providerKey = this.findKey(keys, ['ספק']);
-            const attendedKey = this.findKey(keys, ['נכח/ה בהדרכה', 'נכח', 'נוכחות']);
 
             rows.forEach(r => {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              // 1. בדיקת נוכחות גמישה
-              if (attendedKey) {
-                const attVal = String(r[attendedKey] || '').trim().toLowerCase();
-                if (!attVal || attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal === '-' || attVal.includes('בוטל')) {
-                  return;
-                }
-              }
-
-              // 2. בדיקה שתאריך ההדרכה אכן מלא ולא ריק
+              // בדיקה שתאריך ההדרכה מלא (אם קיימת עמודת תאריך)
               const datePart = dateKey ? String(r[dateKey] || '').trim() : '';
               if (dateKey && (!datePart || datePart === '-' || datePart.includes('טרם'))) {
                 return;
