@@ -39,7 +39,6 @@ const ExcelParser = {
     return { dateObj: null, formatted: str };
   },
 
-  // סורק את כל הגיליונות וכל השורות כדי למצוא את הטבלה האמיתית
   workbookToCleanJson(wb) {
     for (const sheetName of wb.SheetNames) {
       const sheet = wb.Sheets[sheetName];
@@ -52,7 +51,6 @@ const ExcelParser = {
         }
       }
     }
-    // גיבוי: גיליון ראשון משורה ראשונה
     return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
   },
 
@@ -69,19 +67,26 @@ const ExcelParser = {
           const semelKey = this.findKey(keys, ['semel_mosad', 'סמל מוסד', 'סמל_מוסד', 'סמל']);
           const nameKey = this.findKey(keys, ['שם בית הספר', 'בית ספר', 'שם מוסד', 'שם_מוסד']);
           const cityKey = this.findKey(keys, ['column 1', 'יישוב', 'רשות', 'rashut_chinuch_teur']);
+          const addressKey = this.findKey(keys, ['כתובת', 'רחוב', 'address', 'ktovet']);
           const impKey = this.findKey(keys, ['מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
+          const teacherKey = this.findKey(keys, ['שם המורה', 'מורה', 'איש קשר', 'רכז', 'מנהל', 'שם מלא']);
           const phoneKey = this.findKey(keys, ['טלפון', 'נייד', 'phone']);
+          const phoneOwnerKey = this.findKey(keys, ['של מי', 'תפקיד', 'בעל הטלפון', 'סוג טלפון']);
 
           const parsed = rows
             .map(r => {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return null;
+              const phoneVal = phoneKey ? String(r[phoneKey] || '').trim() : '';
               return {
                 semel,
                 name: String(r[nameKey] || 'ללא שם').trim(),
                 city: cityKey ? String(r[cityKey] || '').trim() : '',
+                address: addressKey ? String(r[addressKey] || '').trim() : '',
                 implementer: impKey ? String(r[impKey] || 'לא משויך').trim() : 'לא משויך',
-                excelPhone: phoneKey ? String(r[phoneKey] || '').trim() : ''
+                excelTeacher: teacherKey ? String(r[teacherKey] || '').trim() : '',
+                excelPhone: phoneVal,
+                excelPhoneOwner: phoneOwnerKey ? String(r[phoneOwnerKey] || '').trim() : (phoneVal ? 'מהאקסל' : '')
               };
             })
             .filter(Boolean);
