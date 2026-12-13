@@ -25,14 +25,14 @@
   <nav class="tabs">
     <button class="tab-btn active" data-tab="schoolsTab">🏫 בתי הספר שלי</button>
     <button class="tab-btn" data-tab="checklistTab">✅ צ'ק-ליסט יומי</button>
+    <button class="tab-btn" data-tab="phonesTab">📞 טלפונים</button>
+    <button class="tab-btn" data-tab="zoomsTab">💻 זומים</button>
   </nav>
 
   <main class="container">
     
     <!-- טאב 1: בתי ספר -->
     <section id="schoolsTab" class="tab-content active">
-      
-      <!-- אזור טעינת אקסלים -->
       <div class="upload-bar">
         <label class="upload-box">
           <span>📂 <strong>קובץ 1:</strong> בתי ספר ומטמיעים</span>
@@ -47,7 +47,6 @@
         </label>
       </div>
 
-      <!-- סרגל סינון וחיפוש -->
       <div class="filters-card">
         <div class="filter-group">
           <label for="implementerSelect">👤 בחר מטמיע:</label>
@@ -68,8 +67,6 @@
       </div>
 
       <div class="stats-bar" id="statsBar">מציג 0 בתי ספר</div>
-
-      <!-- רשימת בתי הספר (טבלה במחשב / כרטיסיות בנייד) -->
       <div id="schoolsList" class="schools-grid"></div>
     </section>
 
@@ -90,6 +87,41 @@
       </div>
     </section>
 
+    <!-- טאב 3: טלפונים חשובים -->
+    <section id="phonesTab" class="tab-content">
+      <div class="checklist-card">
+        <div class="checklist-header">
+          <h2>📞 ספר טלפונים מהיר (צוות / תמיכה / רכזים)</h2>
+        </div>
+
+        <form id="addPhoneForm" class="multi-input-form">
+          <input type="text" id="phoneNameInput" placeholder="שם / תפקיד..." required />
+          <input type="tel" id="phoneNumberInput" placeholder="מספר טלפון..." required />
+          <button type="submit" class="btn btn-primary">+ הוסף</button>
+        </form>
+
+        <ul id="phonesList" class="checklist-list"></ul>
+      </div>
+    </section>
+
+    <!-- טאב 4: זומים וקישורים -->
+    <section id="zoomsTab" class="tab-content">
+      <div class="checklist-card">
+        <div class="checklist-header">
+          <h2>💻 חדרי זום ופגישות קבועות</h2>
+        </div>
+
+        <form id="addZoomForm" class="multi-input-form">
+          <input type="text" id="zoomTitleInput" placeholder="שם הפגישה / חדר זום..." required />
+          <input type="text" id="zoomTimeInput" placeholder="יום ושעה (אופציונלי)" />
+          <input type="url" id="zoomLinkInput" placeholder="קישור לזום..." required />
+          <button type="submit" class="btn btn-primary">+ הוסף</button>
+        </form>
+
+        <ul id="zoomsList" class="checklist-list"></ul>
+      </div>
+    </section>
+
   </main>
 
   <footer class="app-footer">
@@ -103,5 +135,6 @@
   <script src="storage.js"></script>
   <script src="excel.js"></script>
   <script src="app.js"></script>
+  <script src="extra.js"></script>
 </body>
 </html>
