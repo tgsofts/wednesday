@@ -19,12 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'https://wa.me' + '/' + intl;
   }
 
+  function formatWazeUrl(schoolName, city, address) {
+    const query = encodeURIComponent([schoolName, address, city].filter(Boolean).join(' '));
+    return 'https://waze.com' + '/ul?q=' + query + '&navigate=yes';
+  }
+
   function initDataUI() {
     if (schools.length) {
       document.getElementById('schoolsFileStatus').textContent = `נטענו ${schools.length} בתי ספר ✅`;
     }
+    const completedCount = Object.values(trainings).filter(t => t.trained).length;
     if (Object.keys(trainings).length) {
-      document.getElementById('trainingsFileStatus').textContent = `נטענו ${Object.keys(trainings).length} הדרכות ✅`;
+      document.getElementById('trainingsFileStatus').textContent = `נטענו ${completedCount} הדרכות שבוצעו ✅`;
     }
 
     const implementers = [...new Set(schools.map(s => s.implementer).filter(Boolean))].sort();
@@ -61,7 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!file) return;
     trainings = await ExcelParser.parseTrainingsFile(file);
     Storage.saveTrainings(trainings);
-    window.showToast(`עודכנו ${Object.keys(trainings).length} הדרכות!`);
+    const completedCount = Object.values(trainings).filter(t => t.trained).length;
+    window.showToast(`עודכנו ${completedCount} הדרכות שבוצעו!`);
     initDataUI();
   });
 
@@ -90,16 +97,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const filtered = schools.filter(s => {
       if (selectedImp !== 'ALL' && s.implementer !== selectedImp) return false;
-      const isTrained = Boolean(trainings[s.semel]);
+      const isTrained = Boolean(trainings[s.semel]?.trained);
       if (onlyTrained && !isTrained) return false;
 
       const isDone = Boolean(userMeta[s.semel]?.done);
       if (onlyPending && isDone) return false;
 
       if (query) {
-        const meta = userMeta[s.semel] || {};
         const tr = trainings[s.semel];
-        const teacherName = (meta.teacher || tr?.contactName || s.excelTeacher || '').toLowerCase();
+        const teacherName = (tr?.contactName || s.excelTeacher || '').toLowerCase();
         const match = s.name.toLowerCase().includes(query) ||
                       s.semel.includes(query) ||
                       s.city.toLowerCase().includes(query) ||
@@ -122,16 +128,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filtered.forEach(s => {
       const tr = trainings[s.semel];
+      const isTrained = Boolean(tr?.trained);
       const meta = userMeta[s.semel] || {};
       const phone = meta.phone !== undefined ? meta.phone : (s.excelPhone || '');
-      const phoneOwner = meta.phoneOwner !== undefined ? meta.phoneOwner : (s.excelPhoneOwner || '');
-      const teacherName = meta.teacher !== undefined ? meta.teacher : (tr?.contactName || s.excelTeacher || '');
+      const teacherName = tr?.contactName || s.excelTeacher || '';
+      const phoneOwner = s.excelPhoneOwner || (teacherName && s.excelPhone ? teacherName : '');
       const isDone = Boolean(meta.done);
 
       const card = document.createElement('div');
-      card.className = `school-card ${tr ? 'trained' : ''} ${isDone ? 'done' : ''}`;
+      card.className = `school-card ${isTrained ? 'trained' : ''} ${isDone ? 'done' : ''}`;
 
       const waUrl = formatWhatsAppUrl(phone);
+      const wazeUrl = formatWazeUrl(s.name, s.city, s.address);
       const fullLocation = [s.city, s.address].filter(Boolean).join(' • ');
 
       card.innerHTML = `
@@ -140,21 +148,23 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="semel-badge">סמל: ${s.semel}</span>
         </div>
         <div class="school-meta">
-          ${fullLocation ? `<span>📍 ${fullLocation}</span>` : ''}
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span>📍 ${fullLocation || 'ללא כתובת'}</span>
+            <a href="${wazeUrl}" target="_blank" class="mini-btn mini-zoom">🚗 ניווט</a>
+          </div>
           <span>👤 מטמיע: <strong>${s.implementer}</strong></span>
+          ${teacherName ? `<span>🧑‍🏫 מורה / איש קשר: <strong>${teacherName}</strong></span>` : ''}
+          ${phoneOwner ? `<span>🪪 תפקיד / בעל הטלפון: <strong>${phoneOwner}</strong></span>` : ''}
+          ${s.excelEmail ? `<span>✉️ מייל: <a href="mailto:${s.excelEmail}" style="color:var(--primary); text-decoration:none;">${s.excelEmail}</a></span>` : ''}
           ${tr?.date ? `<span>📅 הדרכה: ${tr.date}</span>` : ''}
         </div>
         <div>
-          <span class="training-tag ${tr ? 'yes' : 'no'}">
-            ${tr ? '✅ עבר הדרכה - מוכן לפנייה' : '⛔ טרם עבר הדרכה'}
+          <span class="training-tag ${isTrained ? 'yes' : 'no'}">
+            ${isTrained ? '✅ עבר הדרכה - מוכן לפנייה' : '⛔ טרם עבר הדרכה'}
           </span>
         </div>
         <div class="phone-row">
-          <input type="text" class="phone-input teacher-input" style="direction:rtl;" placeholder="שם המורה / איש קשר..." value="${teacherName}" data-semel="${s.semel}" />
-        </div>
-        <div class="phone-row">
-          <input type="text" class="phone-input owner-input" style="direction:rtl; max-width:120px;" placeholder="של מי? (מורה/מזכירות)" value="${phoneOwner}" data-semel="${s.semel}" />
-          <input type="tel" class="phone-input tel-input" placeholder="מספר טלפון..." value="${phone}" data-semel="${s.semel}" />
+          <input type="tel" class="phone-input" placeholder="הזן טלפון..." value="${phone}" data-semel="${s.semel}" />
         </div>
         <div class="action-buttons">
           ${phone ? `<a href="tel:${phone}" class="action-btn btn-call">📞 חיוג</a>` : ''}
@@ -168,25 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
       schoolsListEl.appendChild(card);
     });
 
-    document.querySelectorAll('.teacher-input').forEach(input => {
-      input.addEventListener('change', (e) => {
-        const semel = e.target.dataset.semel;
-        Storage.updateSchoolMeta(semel, { teacher: e.target.value.trim() });
-        userMeta = Storage.getUserSchoolData();
-        window.showToast('שם המורה נשמר 🧑‍🏫');
-      });
-    });
-
-    document.querySelectorAll('.owner-input').forEach(input => {
-      input.addEventListener('change', (e) => {
-        const semel = e.target.dataset.semel;
-        Storage.updateSchoolMeta(semel, { phoneOwner: e.target.value.trim() });
-        userMeta = Storage.getUserSchoolData();
-        window.showToast('בעל הטלפון נשמר 📝');
-      });
-    });
-
-    document.querySelectorAll('.tel-input').forEach(input => {
+    document.querySelectorAll('.phone-input').forEach(input => {
       input.addEventListener('change', (e) => {
         const semel = e.target.dataset.semel;
         Storage.updateSchoolMeta(semel, { phone: e.target.value.trim() });
