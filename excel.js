@@ -160,7 +160,6 @@ const ExcelParser = {
               const timePart = timeKey ? String(r[timeKey] || '').trim() : '';
               const providerPart = providerKey ? String(r[providerKey] || '').trim() : '';
 
-              // בדיקה האם ההדרכה כבר התקיימה בפועל
               let isCompleted = true;
               if (attendedKey) {
                 const attVal = String(r[attendedKey] || '').trim().toLowerCase();
@@ -173,18 +172,20 @@ const ExcelParser = {
                 isCompleted = false;
               }
 
-              // תיוג סטטוס למורה (עבר השתלמות / נרשם להדרכה)
-              const tags = [];
-              if (passedCourse) tags.push('עבר/ה השתלמות');
-              if (isRegistered) tags.push('נרשם/ה להדרכה');
-              const teacherDisplay = teacher ? (tags.length ? `${teacher} (${tags.join(' • ')})` : teacher) : '';
-
               const fullDetails = [
                 parsedDate ? parsedDate.formatted : '',
                 dayPart ? `יום ${dayPart}` : '',
                 timePart,
                 providerPart ? `(${providerPart})` : ''
               ].filter(Boolean).join(' ');
+
+              // מצמידים לכל מורה את הסטטוס והתאריך שלו
+              const tags = [];
+              if (passedCourse) tags.push('עבר/ה השתלמות');
+              if (isRegistered) tags.push('נרשם/ה להדרכה');
+              if (fullDetails) tags.push(fullDetails);
+
+              const teacherDisplay = teacher ? (tags.length ? `${teacher} [${tags.join(' • ')}]` : teacher) : '';
 
               if (!trainingsMap[semel]) {
                 trainingsMap[semel] = {
@@ -194,11 +195,12 @@ const ExcelParser = {
                 };
               } else {
                 if (isCompleted) trainingsMap[semel].trained = true;
-                if (teacherDisplay && !trainingsMap[semel].contactName.includes(teacher)) {
-                  trainingsMap[semel].contactName = [trainingsMap[semel].contactName, teacherDisplay].filter(Boolean).join(', ');
-                }
-                if (fullDetails && !trainingsMap[semel].date) {
-                  trainingsMap[semel].date = fullDetails;
+                if (teacherDisplay && !trainingsMap[semel].contactName.includes(teacherDisplay)) {
+                  trainingsMap[semel].contactName = [trainingsMap[semel].contactName, teacherDisplay].filter(Boolean).join(' | ');
+                  // אם יש כמה מורים, השורה הכללית של התאריך תציג את כל המועדים השונים
+                  if (fullDetails && !trainingsMap[semel].date.includes(fullDetails)) {
+                    trainingsMap[semel].date = [trainingsMap[semel].date, fullDetails].filter(Boolean).join(' | ');
+                  }
                 }
               }
             });
