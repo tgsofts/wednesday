@@ -4,6 +4,16 @@ const ExcelParser = {
     return String(val).trim().replace(/^0+/, '');
   },
 
+  formatPhone(val) {
+    if (val === undefined || val === null) return '';
+    const digits = String(val).replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 9 && digits.startsWith('5')) {
+      return '0' + digits;
+    }
+    return String(val).trim();
+  },
+
   findKey(rowKeys, candidates) {
     for (const cand of candidates) {
       const found = rowKeys.find(k => k.trim().toLowerCase().includes(cand.toLowerCase()));
@@ -69,24 +79,37 @@ const ExcelParser = {
           const cityKey = this.findKey(keys, ['column 1', 'יישוב', 'רשות', 'rashut_chinuch_teur']);
           const addressKey = this.findKey(keys, ['כתובת', 'רחוב', 'address', 'ktovet']);
           const impKey = this.findKey(keys, ['מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
-          const teacherKey = this.findKey(keys, ['שם המורה', 'מורה', 'איש קשר', 'רכז', 'מנהל', 'שם מלא']);
-          const phoneKey = this.findKey(keys, ['טלפון', 'נייד', 'phone']);
-          const phoneOwnerKey = this.findKey(keys, ['של מי', 'תפקיד', 'בעל הטלפון', 'סוג טלפון']);
+
+          const movilFirstKey = this.findKey(keys, ['movil_shem_prati', 'movil_first', 'שם פרטי']);
+          const movilLastKey = this.findKey(keys, ['movil_shem_mishpacha', 'movil_last', 'שם משפחה']);
+          const teacherKey = this.findKey(keys, ['movil_name', 'movil_full', 'שם המורה', 'מורה', 'איש קשר', 'שם מלא']);
+          const phoneKey = this.findKey(keys, ['movil_phone_number', 'movil_phone', 'טלפון', 'נייד', 'phone']);
+          const phoneOwnerKey = this.findKey(keys, ['movil_tafkid', 'של מי', 'תפקיד', 'בעל הטלפון']);
+          const emailKey = this.findKey(keys, ['movil_doar_elektrony', 'doar_elektrony', 'email', 'mail', 'מייל', 'דוא']);
 
           const parsed = rows
             .map(r => {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return null;
-              const phoneVal = phoneKey ? String(r[phoneKey] || '').trim() : '';
+
+              const phoneVal = phoneKey ? this.formatPhone(r[phoneKey]) : '';
+              const combinedMovilName = [
+                movilFirstKey ? String(r[movilFirstKey] || '').trim() : '',
+                movilLastKey ? String(r[movilLastKey] || '').trim() : ''
+              ].filter(Boolean).join(' ');
+
+              const finalTeacher = combinedMovilName || (teacherKey ? String(r[teacherKey] || '').trim() : '');
+
               return {
                 semel,
                 name: String(r[nameKey] || 'ללא שם').trim(),
                 city: cityKey ? String(r[cityKey] || '').trim() : '',
                 address: addressKey ? String(r[addressKey] || '').trim() : '',
                 implementer: impKey ? String(r[impKey] || 'לא משויך').trim() : 'לא משויך',
-                excelTeacher: teacherKey ? String(r[teacherKey] || '').trim() : '',
+                excelTeacher: finalTeacher,
                 excelPhone: phoneVal,
-                excelPhoneOwner: phoneOwnerKey ? String(r[phoneOwnerKey] || '').trim() : (phoneVal ? 'מהאקסל' : '')
+                excelPhoneOwner: phoneOwnerKey ? String(r[phoneOwnerKey] || '').trim() : '',
+                excelEmail: emailKey ? String(r[emailKey] || '').trim() : ''
               };
             })
             .filter(Boolean);
@@ -116,6 +139,8 @@ const ExcelParser = {
             const keys = Object.keys(rows[0]);
             const semelKey = this.findKey(keys, ['סמל מוסד', 'semel', 'סמל']);
             const contactKey = this.findKey(keys, ['שם המורה', 'שם מלא', 'איש קשר', 'מדריך']);
+            const hishtalmutKey = this.findKey(keys, ['עבר/ה השתלמות', 'השתלמות']);
+            const registeredKey = this.findKey(keys, ['נרשם/ה להדרכה', 'נרשם']);
             const dateKey = this.findKey(keys, ['תאריך הדרכה', 'תאריך', 'מועד']);
             const dayKey = this.findKey(keys, ['יום']);
             const timeKey = this.findKey(keys, ['שעה']);
@@ -126,23 +151,33 @@ const ExcelParser = {
               const semel = this.normalizeSemel(r[semelKey]);
               if (!semel) return;
 
-              if (attendedKey) {
-                const attVal = String(r[attendedKey] || '').trim().toLowerCase();
-                if (attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal.includes('בוטל')) {
-                  return;
-                }
-              }
+              const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
+              const passedCourse = hishtalmutKey && String(r[hishtalmutKey] || '').trim() === 'כן';
+              const isRegistered = registeredKey && String(r[registeredKey] || '').trim() === 'כן';
 
               const parsedDate = dateKey ? this.parseExcelDate(r[dateKey]) : null;
-              if (dateKey && !parsedDate) return;
-              if (parsedDate && parsedDate.dateObj && parsedDate.dateObj > endOfToday) {
-                return;
-              }
-
-              const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
               const dayPart = dayKey ? String(r[dayKey] || '').trim() : '';
               const timePart = timeKey ? String(r[timeKey] || '').trim() : '';
               const providerPart = providerKey ? String(r[providerKey] || '').trim() : '';
+
+              // בדיקה האם ההדרכה כבר התקיימה בפועל
+              let isCompleted = true;
+              if (attendedKey) {
+                const attVal = String(r[attendedKey] || '').trim().toLowerCase();
+                if (attVal === 'לא' || attVal.startsWith('לא ') || attVal === 'no' || attVal === 'false' || attVal === '0' || attVal.includes('בוטל')) {
+                  isCompleted = false;
+                }
+              }
+              if (dateKey && !parsedDate) isCompleted = false;
+              if (parsedDate && parsedDate.dateObj && parsedDate.dateObj > endOfToday) {
+                isCompleted = false;
+              }
+
+              // תיוג סטטוס למורה (עבר השתלמות / נרשם להדרכה)
+              const tags = [];
+              if (passedCourse) tags.push('עבר/ה השתלמות');
+              if (isRegistered) tags.push('נרשם/ה להדרכה');
+              const teacherDisplay = teacher ? (tags.length ? `${teacher} (${tags.join(' • ')})` : teacher) : '';
 
               const fullDetails = [
                 parsedDate ? parsedDate.formatted : '',
@@ -153,13 +188,17 @@ const ExcelParser = {
 
               if (!trainingsMap[semel]) {
                 trainingsMap[semel] = {
-                  trained: true,
-                  contactName: teacher,
+                  trained: isCompleted,
+                  contactName: teacherDisplay,
                   date: fullDetails
                 };
               } else {
-                if (teacher && !trainingsMap[semel].contactName.includes(teacher)) {
-                  trainingsMap[semel].contactName += `, ${teacher}`;
+                if (isCompleted) trainingsMap[semel].trained = true;
+                if (teacherDisplay && !trainingsMap[semel].contactName.includes(teacher)) {
+                  trainingsMap[semel].contactName = [trainingsMap[semel].contactName, teacherDisplay].filter(Boolean).join(', ');
+                }
+                if (fullDetails && !trainingsMap[semel].date) {
+                  trainingsMap[semel].date = fullDetails;
                 }
               }
             });
