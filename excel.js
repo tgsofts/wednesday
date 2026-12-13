@@ -1,11 +1,9 @@
 const ExcelParser = {
-  // ניקוי סמל מוסד (מסיר רווחים ואפסים מובילים מיותרים להשוואה מדויקת)
   normalizeSemel(val) {
     if (val === undefined || val === null) return '';
     return String(val).trim().replace(/^0+/, '');
   },
 
-  // זיהוי חכם של עמודה לפי רשימת מילות מפתח אפשריות
   findKey(rowKeys, candidates) {
     for (const cand of candidates) {
       const found = rowKeys.find(k => k.trim().toLowerCase().includes(cand.toLowerCase()));
@@ -14,7 +12,6 @@ const ExcelParser = {
     return null;
   },
 
-  // מציאת שורת הכותרות האמיתית (פותר את הבעיה שבאקסל הדרכות הכותרת בשורה 2)
   sheetToCleanJson(sheet) {
     const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
     let headerRowIndex = 0;
@@ -42,7 +39,7 @@ const ExcelParser = {
 
           const keys = Object.keys(rows[0]);
           const semelKey = this.findKey(keys, ['semel_mosad', 'סמל מוסד', 'סמל_מוסד', 'סמל']);
-          const nameKey = this.findKey(keys, ['שם בית הספר', 'שם מוסד', 'שם_מוסד', 'בית ספר']);
+          const nameKey = this.findKey(keys, ['שם בית הספר', 'בית ספר', 'שם מוסד', 'שם_מוסד']);
           const cityKey = this.findKey(keys, ['column 1', 'יישוב', 'רשות', 'rashut_chinuch_teur']);
           const impKey = this.findKey(keys, ['מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
           const phoneKey = this.findKey(keys, ['טלפון', 'נייד', 'phone']);
@@ -83,17 +80,39 @@ const ExcelParser = {
           if (rows.length) {
             const keys = Object.keys(rows[0]);
             const semelKey = this.findKey(keys, ['סמל מוסד', 'semel', 'סמל']);
-            const contactKey = this.findKey(keys, ['שם מלא', 'איש קשר', 'מדריך']);
-            const dateKey = this.findKey(keys, ['תאריך', 'מועד']);
+            const contactKey = this.findKey(keys, ['שם המורה', 'שם מלא', 'איש קשר', 'מדריך']);
+            const dateKey = this.findKey(keys, ['תאריך הדרכה', 'תאריך', 'מועד']);
+            const timeKey = this.findKey(keys, ['שעה']);
+            const attendedKey = this.findKey(keys, ['נכח/ה בהדרכה', 'נכח', 'נוכחות']);
 
             rows.forEach(r => {
               const semel = this.normalizeSemel(r[semelKey]);
-              if (semel) {
+              if (!semel) return;
+
+              // בדיקה אם קיימת עמודת נוכחות - אם כתוב "לא" או "0", לא נסמן כעבר הדרכה
+              if (attendedKey) {
+                const attVal = String(r[attendedKey] || '').trim();
+                if (!attVal || attVal === 'לא' || attVal === '0' || attVal.toLowerCase() === 'false') {
+                  return;
+                }
+              }
+
+              const teacher = contactKey ? String(r[contactKey] || '').trim() : '';
+              const datePart = dateKey ? String(r[dateKey] || '').trim() : '';
+              const timePart = timeKey ? String(r[timeKey] || '').trim() : '';
+              const fullDate = [datePart, timePart].filter(Boolean).join(' ');
+
+              if (!trainingsMap[semel]) {
                 trainingsMap[semel] = {
                   trained: true,
-                  contactName: contactKey ? String(r[contactKey] || '').trim() : '',
-                  date: dateKey ? String(r[dateKey] || '').trim() : ''
+                  contactName: teacher,
+                  date: fullDate
                 };
+              } else {
+                // אם יש כמה מורים מאותו בית ספר, נוסיף אותם לרשימה
+                if (teacher && !trainingsMap[semel].contactName.includes(teacher)) {
+                  trainingsMap[semel].contactName += `, ${teacher}`;
+                }
               }
             });
           }
