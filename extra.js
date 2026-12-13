@@ -14,6 +14,59 @@ document.addEventListener('DOMContentLoaded', () => {
     return `https://wa.me{intl}`;
   }
 
+  // --- ייצוא גיבוי מלא (JSON) ---
+  document.getElementById('exportBackupBtn').addEventListener('click', () => {
+    const backup = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      schools: Storage.getSchools(),
+      trainings: Storage.getTrainings(),
+      userData: Storage.getUserSchoolData(),
+      selectedImp: Storage.getSelectedImplementer(),
+      checklist: Storage.getChecklist(),
+      phones: Storage.getPhones(),
+      zooms: Storage.getZooms()
+    };
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `wednesday-backup-${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('קובץ הגיבוי הורד למכשיר 💾');
+  });
+
+  // --- ייבוא גיבוי מלא ---
+  document.getElementById('importBackupInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data || typeof data !== 'object') throw new Error('קובץ לא תקין');
+
+        if (data.schools) Storage.saveSchools(data.schools);
+        if (data.trainings) Storage.saveTrainings(data.trainings);
+        if (data.userData) localStorage.setItem(Storage.KEYS.USER_DATA, JSON.stringify(data.userData));
+        if (data.selectedImp) Storage.saveSelectedImplementer(data.selectedImp);
+        if (data.checklist) Storage.saveChecklist(data.checklist);
+        if (data.phones) Storage.savePhones(data.phones);
+        if (data.zooms) Storage.saveZooms(data.zooms);
+
+        notify('הנתונים שוחזרו בהצלחה! מרענן... ✅');
+        setTimeout(() => location.reload(), 900);
+      } catch (err) {
+        notify('שגיאה בקריאת קובץ הגיבוי ❌');
+      }
+    };
+    reader.readAsText(file);
+  });
+
   // --- טאב טלפונים ---
   let phones = Storage.getPhones();
   const phonesListEl = document.getElementById('phonesList');
