@@ -111,12 +111,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // המרת מספר ישראלי לקישור וואטסאפ
-  function formatWhatsAppUrl(phone) {
+  
+
+    function formatWhatsAppUrl(phone) {
     const digits = phone.replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return `https://wa.me{intl}`;
+    return 'https://wa.me' + '/' + intl;
   }
+
 
   // רינדור כרטיסיות בתי הספר
   function renderSchools() {
