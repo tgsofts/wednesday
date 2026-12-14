@@ -2,6 +2,7 @@ const Storage = {
   KEYS: {
     SCHOOLS: 'wednesday_schools_v1',
     TRAININGS: 'wednesday_trainings_v1',
+    SCHEDULE: 'wednesday_schedule_v1',
     USER_DATA: 'wednesday_userdata_v1',
     CHECKLIST: 'wednesday_checklist_v1',
     SELECTED_IMP: 'wednesday_selected_imp_v1',
@@ -23,6 +24,14 @@ const Storage = {
 
   getTrainings() {
     return JSON.parse(localStorage.getItem(this.KEYS.TRAININGS) || '{}');
+  },
+
+  saveSchedule(list) {
+    localStorage.setItem(this.KEYS.SCHEDULE, JSON.stringify(list));
+  },
+
+  getSchedule() {
+    return JSON.parse(localStorage.getItem(this.KEYS.SCHEDULE) || '[]');
   },
 
   getUserSchoolData() {
