@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>wednesday | ניהול הטמעות 720</title>
   <link rel="stylesheet" href="style.css" />
-  <script type="text/javascript" src="https://sheetjs.com"></script>
+  <script type="text/javascript" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
 </head>
 <body>
 
@@ -59,6 +60,8 @@
           <small id="scheduleFileStatus">טרם נטען קובץ</small>
           <input type="file" id="scheduleFileInput" accept=".xlsx,.xls,.csv" hidden />
         </label>
+
+
       </div>
 
       <div class="filters-card">
@@ -84,7 +87,7 @@
       <div id="schoolsList" class="schools-grid"></div>
     </section>
 
-    <!-- טאב 2: צ'ק-ליסט יומי -->
+        <!-- טאב 2: צ'ק-ליסט יומי -->
     <section id="checklistTab" class="tab-content">
       <div class="checklist-card">
         <div class="checklist-header">
@@ -147,11 +150,15 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="storage.js"></script>
+  
+    <script src="storage.js"></script>
   <script src="excel.js"></script>
   <script src="app.js"></script>
   <script src="schools.js"></script>
   <script src="checklist.js"></script>
   <script src="extra.js"></script>
+    <script src="schedule.js"></script>
 </body>
+
+
 </html>
