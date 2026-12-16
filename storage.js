@@ -1,12 +1,11 @@
 const Storage = {
   KEYS: {
     SCHOOLS: 'wednesday_schools_v1',
-    TRAININGS: 'wednesday_trainings_v1',
     USER_DATA: 'wednesday_userdata_v1',
     CHECKLIST: 'wednesday_checklist_v1',
     SELECTED_IMP: 'wednesday_selected_imp_v1',
     PHONES: 'wednesday_phones_v1',
-    ZOOMS: 'wednesday_zooms_v1'
+    WORKPLAN: 'wednesday_workplan_v1'
   },
 
   saveSchools(data) {
@@ -15,14 +14,6 @@ const Storage = {
 
   getSchools() {
     return JSON.parse(localStorage.getItem(this.KEYS.SCHOOLS) || '[]');
-  },
-
-  saveTrainings(mapObj) {
-    localStorage.setItem(this.KEYS.TRAININGS, JSON.stringify(mapObj));
-  },
-
-  getTrainings() {
-    return JSON.parse(localStorage.getItem(this.KEYS.TRAININGS) || '{}');
   },
 
   getUserSchoolData() {
@@ -48,7 +39,7 @@ const Storage = {
     if (saved) return JSON.parse(saved);
     return [
       { id: 1, text: 'עדכון אקסל סטטוס הטמעות יומי', checked: false },
-      { id: 2, text: 'בדיקת בתי ספר חדשים שעברו הדרכה', checked: false }
+      { id: 2, text: 'בדיקת בתי ספר להמשך הטמעה', checked: false }
     ];
   },
 
@@ -64,11 +55,11 @@ const Storage = {
     localStorage.setItem(this.KEYS.PHONES, JSON.stringify(list));
   },
 
-  getZooms() {
-    return JSON.parse(localStorage.getItem(this.KEYS.ZOOMS) || '[]');
+  getWorkplan() {
+    return JSON.parse(localStorage.getItem(this.KEYS.WORKPLAN) || '[]');
   },
 
-  saveZooms(list) {
-    localStorage.setItem(this.KEYS.ZOOMS, JSON.stringify(list));
+  saveWorkplan(list) {
+    localStorage.setItem(this.KEYS.WORKPLAN, JSON.stringify(list));
   }
 };

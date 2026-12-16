@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>wednesday | ניהול הטמעות 720</title>
   <link rel="stylesheet" href="style.css" />
-  <script type="text/javascript" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-
+  <script type="text/javascript" src="https://sheetjs.com"></script>
 </head>
 <body>
 
@@ -33,26 +32,20 @@
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="schoolsTab">🏫 בתי הספר שלי</button>
+    <button class="tab-btn" data-tab="workTab">🗓️ סידור עבודה</button>
     <button class="tab-btn" data-tab="checklistTab">✅ צ'ק-ליסט יומי</button>
     <button class="tab-btn" data-tab="phonesTab">📞 טלפונים</button>
-    <button class="tab-btn" data-tab="zoomsTab">💻 זומים</button>
   </nav>
 
   <main class="container">
-    
+
     <!-- טאב 1: בתי ספר -->
     <section id="schoolsTab" class="tab-content active">
-      <div class="upload-bar">
+      <div class="upload-bar" style="grid-template-columns: 1fr;">
         <label class="upload-box">
-          <span>📂 <strong>קובץ 1:</strong> בתי ספר ומטמיעים</span>
+          <span>📂 <strong>בתי ספר ומטמיעים</strong></span>
           <small id="schoolsFileStatus">טרם נטען קובץ</small>
           <input type="file" id="schoolsFileInput" accept=".xlsx,.xls,.csv" hidden />
-        </label>
-
-        <label class="upload-box">
-          <span>🎓 <strong>קובץ 2:</strong> אקסל הדרכות</span>
-          <small id="trainingsFileStatus">טרם נטען קובץ</small>
-          <input type="file" id="trainingsFileInput" accept=".xlsx,.xls,.csv" hidden />
         </label>
       </div>
 
@@ -70,7 +63,6 @@
         </div>
 
         <div class="filter-toggles">
-          <button id="onlyTrainedBtn" class="toggle-btn active">🎓 עברו הדרכה בלבד (מוכן לפנייה)</button>
           <button id="onlyPendingBtn" class="toggle-btn">⏳ טרם טופלו</button>
         </div>
       </div>
@@ -79,7 +71,35 @@
       <div id="schoolsList" class="schools-grid"></div>
     </section>
 
-        <!-- טאב 2: צ'ק-ליסט יומי -->
+    <!-- טאב 2: סידור עבודה -->
+    <section id="workTab" class="tab-content">
+      <div class="checklist-card" style="max-width: 820px;">
+        <div class="checklist-header">
+          <h2>🗓️ סידור עבודה וביקורים</h2>
+          <button type="button" id="workTodayOnlyBtn" class="toggle-btn">📅 היום בלבד</button>
+        </div>
+
+        <form id="addWorkForm" class="multi-input-form">
+          <input type="text" id="workSchoolInput" list="schoolsDatalist" placeholder="שם בית ספר..." required />
+          <datalist id="schoolsDatalist"></datalist>
+          <input type="text" id="workLocationInput" placeholder="מיקום / יישוב וכתובת..." />
+          <input type="date" id="workDateInput" required />
+          <input type="text" id="workHoursInput" placeholder="שעות (למשל 09:00-11:30)" />
+          <select id="workStatusInput" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff;">
+            <option value="מתוכנן">מתוכנן</option>
+            <option value="בדרך / בביצוע">בדרך / בביצוע</option>
+            <option value="בוצע">בוצע</option>
+            <option value="נדחה">נדחה</option>
+          </select>
+          <input type="text" id="workNotesInput" placeholder="הערות..." style="flex-basis: 100%;" />
+          <button type="submit" class="btn btn-primary">+ הוסף לסידור</button>
+        </form>
+
+        <ul id="workList" class="checklist-list"></ul>
+      </div>
+    </section>
+
+    <!-- טאב 3: צ'ק-ליסט יומי -->
     <section id="checklistTab" class="tab-content">
       <div class="checklist-card">
         <div class="checklist-header">
@@ -97,7 +117,7 @@
       </div>
     </section>
 
-    <!-- טאב 3: טלפונים חשובים -->
+    <!-- טאב 4: טלפונים חשובים -->
     <section id="phonesTab" class="tab-content">
       <div class="checklist-card">
         <div class="checklist-header">
@@ -114,42 +134,22 @@
       </div>
     </section>
 
-    <!-- טאב 4: זומים וקישורים -->
-    <section id="zoomsTab" class="tab-content">
-      <div class="checklist-card">
-        <div class="checklist-header">
-          <h2>💻 חדרי זום ופגישות קבועות</h2>
-        </div>
-
-        <form id="addZoomForm" class="multi-input-form">
-          <input type="text" id="zoomTitleInput" placeholder="שם הפגישה / חדר זום..." required />
-          <input type="text" id="zoomTimeInput" placeholder="יום ושעה (אופציונלי)" />
-          <input type="url" id="zoomLinkInput" placeholder="קישור לזום..." required />
-          <button type="submit" class="btn btn-primary">+ הוסף</button>
-        </form>
-
-        <ul id="zoomsList" class="checklist-list"></ul>
-      </div>
-    </section>
-
   </main>
 
   <footer class="app-footer">
-    <span>tgsofts</span> • 
-    <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a> • 
+    <span>tgsofts</span> •
+    <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a> •
     <a href="tel:0525914007">0525914007</a>
   </footer>
 
   <div id="toast" class="toast"></div>
 
-  
-    <script src="storage.js"></script>
+  <script src="storage.js"></script>
   <script src="excel.js"></script>
   <script src="app.js"></script>
   <script src="schools.js"></script>
+  <script src="work.js"></script>
   <script src="checklist.js"></script>
   <script src="extra.js"></script>
-</body>
-
 </body>
 </html>

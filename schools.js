@@ -1,15 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
   let schools = Storage.getSchools();
-  let trainings = Storage.getTrainings();
   let userMeta = Storage.getUserSchoolData();
-  let onlyTrained = true;
   let onlyPending = false;
 
   const schoolsListEl = document.getElementById('schoolsList');
   const implementerSelect = document.getElementById('implementerSelect');
   const searchInput = document.getElementById('searchInput');
   const statsBar = document.getElementById('statsBar');
-  const onlyTrainedBtn = document.getElementById('onlyTrainedBtn');
   const onlyPendingBtn = document.getElementById('onlyPendingBtn');
 
   function formatWhatsAppUrl(phone, messageText) {
@@ -21,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildWhatsAppMessage(school, rawTeacherName) {
-    // חילוץ השם הפרטי של המורה מתוך הטקסט המלא
     const cleanFullName = (rawTeacherName || '').split('[')[0].split('|')[0].split(',')[0].trim();
     const firstName = cleanFullName ? cleanFullName.split(' ')[0] : '';
     const greeting = firstName ? `היי ${firstName}` : 'היי';
@@ -29,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const impName = (school.implementer && school.implementer !== 'לא משויך') ? school.implementer : '';
     const intro = impName ? `כאן ${impName} מצוות ההטמעה` : 'פנייה מצוות ההטמעה';
 
-    return `${greeting}, ${intro} של פרויקט 720. ראיתי שעברתם הדרכה ב${school.name} (סמל ${school.semel}), אשמח לתאם שיחה קצרה להמשך ההטמעה 😊`;
+    return `${greeting}, ${intro} של פרויקט 720 לגבי ${school.name} (סמל ${school.semel}). אשמח לתאם שיחה קצרה להמשך ההטמעה 😊`;
   }
 
   function formatWazeUrl(schoolName, city, address) {
@@ -40,10 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function initDataUI() {
     if (schools.length) {
       document.getElementById('schoolsFileStatus').textContent = `נטענו ${schools.length} בתי ספר ✅`;
-    }
-    const completedCount = Object.values(trainings).filter(t => t.trained).length;
-    if (Object.keys(trainings).length) {
-      document.getElementById('trainingsFileStatus').textContent = `נטענו ${completedCount} הדרכות שבוצעו ✅`;
     }
 
     const implementers = [...new Set(schools.map(s => s.implementer).filter(Boolean))].sort();
@@ -75,28 +67,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initDataUI();
   });
 
-  document.getElementById('trainingsFileInput').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    trainings = await ExcelParser.parseTrainingsFile(file);
-    Storage.saveTrainings(trainings);
-    const completedCount = Object.values(trainings).filter(t => t.trained).length;
-    window.showToast(`עודכנו ${completedCount} הדרכות שבוצעו!`);
-    initDataUI();
-  });
-
   implementerSelect.addEventListener('change', () => {
     Storage.saveSelectedImplementer(implementerSelect.value || 'ALL');
     renderSchools();
   });
 
   searchInput.addEventListener('input', renderSchools);
-
-  onlyTrainedBtn.addEventListener('click', () => {
-    onlyTrained = !onlyTrained;
-    onlyTrainedBtn.classList.toggle('active', onlyTrained);
-    renderSchools();
-  });
 
   onlyPendingBtn.addEventListener('click', () => {
     onlyPending = !onlyPending;
@@ -110,15 +86,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const filtered = schools.filter(s => {
       if (selectedImp !== 'ALL' && s.implementer !== selectedImp) return false;
-      const isTrained = Boolean(trainings[s.semel]?.trained);
-      if (onlyTrained && !isTrained) return false;
 
       const isDone = Boolean(userMeta[s.semel]?.done);
       if (onlyPending && isDone) return false;
 
       if (query) {
-        const tr = trainings[s.semel];
-        const teacherName = (tr?.contactName || s.excelTeacher || '').toLowerCase();
+        const teacherName = (s.excelTeacher || '').toLowerCase();
         const match = s.name.toLowerCase().includes(query) ||
                       s.semel.includes(query) ||
                       s.city.toLowerCase().includes(query) ||
@@ -140,16 +113,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     filtered.forEach(s => {
-      const tr = trainings[s.semel];
-      const isTrained = Boolean(tr?.trained);
       const meta = userMeta[s.semel] || {};
       const phone = meta.phone !== undefined ? meta.phone : (s.excelPhone || '');
-      const teacherName = tr?.contactName || s.excelTeacher || '';
+      const teacherName = s.excelTeacher || '';
       const phoneOwner = s.excelPhoneOwner || (teacherName && s.excelPhone ? teacherName : '');
       const isDone = Boolean(meta.done);
 
       const card = document.createElement('div');
-      card.className = `school-card ${isTrained ? 'trained' : ''} ${isDone ? 'done' : ''}`;
+      card.className = `school-card ${isDone ? 'done' : ''}`;
 
       const waMsg = buildWhatsAppMessage(s, teacherName);
       const waUrl = formatWhatsAppUrl(phone, waMsg);
@@ -170,20 +141,17 @@ document.addEventListener('DOMContentLoaded', () => {
           ${teacherName ? `<span>🧑‍🏫 מורה / איש קשר: <strong>${teacherName}</strong></span>` : ''}
           ${phoneOwner ? `<span>🪪 תפקיד / בעל הטלפון: <strong>${phoneOwner}</strong></span>` : ''}
           ${s.excelEmail ? `<span>✉️ מייל: <a href="mailto:${s.excelEmail}" style="color:var(--primary); text-decoration:none;">${s.excelEmail}</a></span>` : ''}
-          ${tr?.date ? `<span>📅 הדרכה: ${tr.date}</span>` : ''}
-        </div>
-        <div>
-          <span class="training-tag ${isTrained ? 'yes' : 'no'}">
-            ${isTrained ? '✅ עבר הדרכה - מוכן לפנייה' : '⛔ טרם עבר הדרכה'}
-          </span>
         </div>
         <div class="phone-row">
           <input type="tel" class="phone-input" placeholder="הזן טלפון..." value="${phone}" data-semel="${s.semel}" />
         </div>
-        <div class="action-buttons">
+        <div class="action-buttons" style="flex-wrap:wrap;">
           ${phone ? `<a href="tel:${phone}" class="action-btn btn-call">📞 חיוג</a>` : ''}
           ${waUrl ? `<a href="${waUrl}" target="_blank" class="action-btn btn-wa">💬 וואטסאפ</a>` : ''}
-          <button class="action-btn btn-status ${isDone ? 'completed' : ''}" data-semel="${s.semel}">
+          <button type="button" class="action-btn btn-schedule" style="background:#f3e8ff; color:#6b21a8;" data-semel="${s.semel}">
+            + הוסף לסידור
+          </button>
+          <button type="button" class="action-btn btn-status ${isDone ? 'completed' : ''}" data-semel="${s.semel}">
             ${isDone ? '✔ טופל' : 'סמן כטופל'}
           </button>
         </div>
@@ -202,9 +170,19 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    document.querySelectorAll('.btn-schedule').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const semel = e.currentTarget.dataset.semel;
+        const schoolObj = schools.find(item => item.semel === semel);
+        if (!schoolObj || !window.prefillWorkPlan) return;
+        const location = [schoolObj.city, schoolObj.address].filter(Boolean).join(', ');
+        window.prefillWorkPlan({ school: schoolObj.name, location });
+      });
+    });
+
     document.querySelectorAll('.btn-status').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const semel = e.target.dataset.semel;
+        const semel = e.currentTarget.dataset.semel;
         const current = Boolean(userMeta[semel]?.done);
         Storage.updateSchoolMeta(semel, { done: !current });
         userMeta = Storage.getUserSchoolData();
