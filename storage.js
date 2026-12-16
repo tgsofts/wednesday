@@ -5,7 +5,8 @@ const Storage = {
     CHECKLIST: 'wednesday_checklist_v1',
     SELECTED_IMP: 'wednesday_selected_imp_v1',
     PHONES: 'wednesday_phones_v1',
-    WORKPLAN: 'wednesday_workplan_v1'
+    WORKPLAN: 'wednesday_workplan_v1',
+    LINKS: 'wednesday_links_v1'
   },
 
   saveSchools(data) {
@@ -61,5 +62,13 @@ const Storage = {
 
   saveWorkplan(list) {
     localStorage.setItem(this.KEYS.WORKPLAN, JSON.stringify(list));
+  },
+
+  getLinks() {
+    return JSON.parse(localStorage.getItem(this.KEYS.LINKS) || '[]');
+  },
+
+  saveLinks(list) {
+    localStorage.setItem(this.KEYS.LINKS, JSON.stringify(list));
   }
 };

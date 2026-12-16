@@ -52,6 +52,7 @@ const ExcelParser = {
           const cityKey = this.findKey(keys, ['column 1', 'יישוב', 'רשות', 'rashut_chinuch_teur']);
           const addressKey = this.findKey(keys, ['כתובת', 'רחוב', 'address', 'ktovet']);
           const impKey = this.findKey(keys, ['מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
+          const providerKey = this.findKey(keys, ['שם הספק', 'ספק', 'provider', 'sapak']);
 
           const movilFirstKey = this.findKey(keys, ['movil_shem_prati', 'movil_first', 'שם פרטי']);
           const movilLastKey = this.findKey(keys, ['movil_shem_mishpacha', 'movil_last', 'שם משפחה']);
@@ -79,6 +80,7 @@ const ExcelParser = {
                 city: cityKey ? String(r[cityKey] || '').trim() : '',
                 address: addressKey ? String(r[addressKey] || '').trim() : '',
                 implementer: impKey ? String(r[impKey] || 'לא משויך').trim() : 'לא משויך',
+                provider: providerKey ? String(r[providerKey] || '').trim() : '',
                 excelTeacher: finalTeacher,
                 excelPhone: phoneVal,
                 excelPhoneOwner: phoneOwnerKey ? String(r[phoneOwnerKey] || '').trim() : '',

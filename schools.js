@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
     const encodedMsg = messageText ? '?text=' + encodeURIComponent(messageText) : '';
-    return 'https://wa.me' + '/' + intl + encodedMsg;
+    return 'https://wa.me' + intl + encodedMsg;
   }
 
   function buildWhatsAppMessage(school, rawTeacherName) {
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function formatWazeUrl(schoolName, city, address) {
     const query = encodeURIComponent([schoolName, address, city].filter(Boolean).join(' '));
-    return 'https://waze.com' + '/ul?q=' + query + '&navigate=yes';
+    return 'https://waze.com' + query + '&navigate=yes';
   }
 
   function initDataUI() {
@@ -96,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       s.semel.includes(query) ||
                       s.city.toLowerCase().includes(query) ||
                       (s.address || '').toLowerCase().includes(query) ||
+                      (s.provider || '').toLowerCase().includes(query) ||
                       teacherName.includes(query) ||
                       s.implementer.toLowerCase().includes(query);
         if (!match) return false;
@@ -138,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <a href="${wazeUrl}" target="_blank" class="mini-btn mini-zoom">🚗 ניווט</a>
           </div>
           <span>👤 מטמיע: <strong>${s.implementer}</strong></span>
+          ${s.provider ? `<span>📦 ספק: <strong>${s.provider}</strong></span>` : ''}
           ${teacherName ? `<span>🧑‍🏫 מורה / איש קשר: <strong>${teacherName}</strong></span>` : ''}
           ${phoneOwner ? `<span>🪪 תפקיד / בעל הטלפון: <strong>${phoneOwner}</strong></span>` : ''}
           ${s.excelEmail ? `<span>✉️ מייל: <a href="mailto:${s.excelEmail}" style="color:var(--primary); text-decoration:none;">${s.excelEmail}</a></span>` : ''}

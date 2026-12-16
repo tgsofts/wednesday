@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildWazeLink(school, location) {
     const q = encodeURIComponent([school, location].filter(Boolean).join(' '));
-    return 'https://waze.com' + '/ul?q=' + q + '&navigate=yes';
+    return 'https://waze.com' + q + '&navigate=yes';
   }
 
   function populateSchoolsDatalist() {

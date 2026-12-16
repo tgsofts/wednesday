@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const digits = phone.replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return 'https://wa.me' + '/' + intl;
+    return 'https://wa.me' + intl;
   }
 
   // --- ייצוא גיבוי מלא (JSON) ---
@@ -24,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedImp: Storage.getSelectedImplementer(),
       checklist: Storage.getChecklist(),
       phones: Storage.getPhones(),
-      workplan: Storage.getWorkplan()
+      workplan: Storage.getWorkplan(),
+      links: Storage.getLinks()
     };
 
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.checklist) Storage.saveChecklist(data.checklist);
         if (data.phones) Storage.savePhones(data.phones);
         if (data.workplan) Storage.saveWorkplan(data.workplan);
+        if (data.links) Storage.saveLinks(data.links);
 
         notify('הנתונים שוחזרו בהצלחה! מרענן... ✅');
         setTimeout(() => location.reload(), 900);

@@ -35,6 +35,7 @@
     <button class="tab-btn" data-tab="workTab">🗓️ סידור עבודה</button>
     <button class="tab-btn" data-tab="checklistTab">✅ צ'ק-ליסט יומי</button>
     <button class="tab-btn" data-tab="phonesTab">📞 טלפונים</button>
+    <button class="tab-btn" data-tab="linksTab">🔗 לינקים</button>
   </nav>
 
   <main class="container">
@@ -59,7 +60,7 @@
 
         <div class="filter-group">
           <label for="searchInput">🔍 חיפוש חופשי:</label>
-          <input type="text" id="searchInput" placeholder="שם בית ספר, סמל מוסד או יישוב..." />
+          <input type="text" id="searchInput" placeholder="שם בית ספר, סמל מוסד, ספק או יישוב..." />
         </div>
 
         <div class="filter-toggles">
@@ -84,7 +85,7 @@
           <datalist id="schoolsDatalist"></datalist>
           <input type="text" id="workLocationInput" placeholder="מיקום / יישוב וכתובת..." />
           <input type="date" id="workDateInput" required />
-                    <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text-muted);">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text-muted);">
             <span>משעה:</span>
             <input type="time" id="workStartInput" value="09:00" />
           </label>
@@ -92,7 +93,6 @@
             <span>עד:</span>
             <input type="time" id="workEndInput" value="11:30" />
           </label>
-
           <select id="workStatusInput" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff;">
             <option value="מתוכנן">מתוכנן</option>
             <option value="בדרך / בביצוע">בדרך / בביצוע</option>
@@ -142,6 +142,23 @@
       </div>
     </section>
 
+    <!-- טאב 5: לינקים ופרטי התחברות -->
+    <section id="linksTab" class="tab-content">
+      <div class="checklist-card" style="max-width: 760px;">
+        <div class="checklist-header">
+          <h2>🔗 לינקים ופרטי התחברות</h2>
+        </div>
+
+        <form id="addLinkForm" class="multi-input-form">
+          <input type="text" id="linkTitleInput" placeholder="שם האתר / מערכת..." required />
+          <input type="url" id="linkUrlInput" placeholder="קישור (https://...)" required />
+          <button type="submit" class="btn btn-primary">+ הוסף לינק</button>
+        </form>
+
+        <ul id="linksList" class="checklist-list"></ul>
+      </div>
+    </section>
+
   </main>
 
   <footer class="app-footer">
@@ -158,6 +175,7 @@
   <script src="schools.js"></script>
   <script src="work.js"></script>
   <script src="checklist.js"></script>
+  <script src="links.js"></script>
   <script src="extra.js"></script>
 </body>
 </html>
