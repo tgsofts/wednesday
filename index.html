@@ -132,11 +132,15 @@
           <h2>📞 ספר טלפונים מהיר (צוות / תמיכה / רכזים)</h2>
         </div>
 
-        <form id="addPhoneForm" class="multi-input-form">
+        <        <form id="addPhoneForm" class="multi-input-form">
           <input type="text" id="phoneNameInput" placeholder="שם / תפקיד..." required />
+          <input type="text" id="phoneSchoolInput" list="schoolsDatalist" placeholder="בית ספר (אופציונלי)..." />
           <input type="tel" id="phoneNumberInput" placeholder="מספר טלפון..." required />
           <button type="submit" class="btn btn-primary">+ הוסף</button>
+          <button type="button" id="quickCallBtn" class="btn btn-outline">📞 חיוג מהיר</button>
+          <button type="button" id="quickWaBtn" class="btn btn-outline">💬 וואטסאפ מהיר</button>
         </form>
+
         <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר או טלפון..." style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem; margin-bottom:12px;" />
 
         <ul id="phonesList" class="checklist-list"></ul>

@@ -264,5 +264,31 @@ document.addEventListener('DOMContentLoaded', () => {
     notify('איש הקשר נשמר 📞');
   });
 
+    const quickCallBtn = document.getElementById('quickCallBtn');
+  const quickWaBtn = document.getElementById('quickWaBtn');
+  const phoneNumInput = document.getElementById('phoneNumberInput');
+
+  if (quickCallBtn && phoneNumInput) {
+    quickCallBtn.addEventListener('click', () => {
+      const num = phoneNumInput.value.trim();
+      if (!num) {
+        notify('הקלד קודם מספר טלפון');
+        return;
+      }
+      window.location.href = 'tel:' + num;
+    });
+  }
+
+  if (quickWaBtn && phoneNumInput) {
+    quickWaBtn.addEventListener('click', () => {
+      const waUrl = formatWa(phoneNumInput.value);
+      if (!waUrl) {
+        notify('הקלד קודם מספר טלפון');
+        return;
+      }
+      window.open(waUrl, '_blank', 'noopener');
+    });
+  }
+
   renderPhones();
 });
