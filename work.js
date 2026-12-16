@@ -6,7 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const schoolInput = document.getElementById('workSchoolInput');
   const locationInput = document.getElementById('workLocationInput');
   const dateInput = document.getElementById('workDateInput');
-  const hoursInput = document.getElementById('workHoursInput');
+  const startInput = document.getElementById('workStartInput');
+  const endInput = document.getElementById('workEndInput');
   const statusInput = document.getElementById('workStatusInput');
   const notesInput = document.getElementById('workNotesInput');
   const datalist = document.getElementById('schoolsDatalist');
@@ -105,11 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const metaLine = document.createElement('div');
       metaLine.className = 'item-sub';
-      metaLine.textContent = [
-        item.date ? '📅 ' + formatDisplayDate(item.date) : '',
-        item.hours ? '🕒 ' + item.hours : '',
-        item.location ? '📍 ' + item.location : ''
-      ].filter(Boolean).join(' • ');
+      const metaParts = [];
+      if (item.date) metaParts.push(`📅 ${formatDisplayDate(item.date)}`);
+      if (item.hours) metaParts.push(`🕒 <span dir="ltr">${item.hours}</span>`);
+      if (item.location) metaParts.push(`📍 ${item.location}`);
+      metaLine.innerHTML = metaParts.join(' • ');
       details.appendChild(metaLine);
 
       if (item.notes) {
@@ -165,12 +166,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const school = schoolInput.value.trim();
     if (!school) return;
 
+    const startVal = startInput ? startInput.value : '';
+    const endVal = endInput ? endInput.value : '';
+    const hours = startVal && endVal ? `${startVal}-${endVal}` : (startVal || endVal);
+
     items.push({
       id: Date.now(),
       school,
       location: locationInput.value.trim(),
       date: dateInput.value,
-      hours: hoursInput.value.trim(),
+      hours,
       status: statusInput.value,
       notes: notesInput.value.trim()
     });
@@ -178,7 +183,8 @@ document.addEventListener('DOMContentLoaded', () => {
     save();
     schoolInput.value = '';
     locationInput.value = '';
-    hoursInput.value = '';
+    if (startInput) startInput.value = '09:00';
+    if (endInput) endInput.value = '11:30';
     statusInput.value = 'מתוכנן';
     notesInput.value = '';
     render();
@@ -195,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!dateInput.value) {
       dateInput.value = getLocalTodayIso();
     }
-    hoursInput.focus();
+    if (startInput) startInput.focus();
     if (window.showToast) {
       window.showToast('פרטי בית הספר הועברו לסידור העבודה 🗓️');
     }

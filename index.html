@@ -84,7 +84,15 @@
           <datalist id="schoolsDatalist"></datalist>
           <input type="text" id="workLocationInput" placeholder="מיקום / יישוב וכתובת..." />
           <input type="date" id="workDateInput" required />
-          <input type="text" id="workHoursInput" placeholder="שעות (למשל 09:00-11:30)" />
+                    <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text-muted);">
+            <span>משעה:</span>
+            <input type="time" id="workStartInput" value="09:00" />
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text-muted);">
+            <span>עד:</span>
+            <input type="time" id="workEndInput" value="11:30" />
+          </label>
+
           <select id="workStatusInput" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff;">
             <option value="מתוכנן">מתוכנן</option>
             <option value="בדרך / בביצוע">בדרך / בביצוע</option>
