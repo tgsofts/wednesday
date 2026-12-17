@@ -48,18 +48,30 @@ const ExcelParser = {
 
           const keys = Object.keys(rows[0]);
           const semelKey = this.findKey(keys, ['semel_mosad', 'סמל מוסד', 'סמל_מוסד', 'סמל']);
+          if (!semelKey) {
+            throw new Error('לא נמצאה עמודת Semel_mosad בקובץ');
+          }
+
           const nameKey = this.findKey(keys, ['שם בית הספר', 'בית ספר', 'שם מוסד', 'שם_מוסד']);
-          const cityKey = this.findKey(keys, ['column 1', 'יישוב', 'רשות', 'rashut_chinuch_teur']);
+          const cityKey = this.findKey(keys, ['rashut_chinuch_teur', 'יישוב', 'רשות', 'עמודה 1', 'column 1']);
           const addressKey = this.findKey(keys, ['כתובת', 'רחוב', 'address', 'ktovet']);
-          const impKey = this.findKey(keys, ['מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
+          const districtKey = this.findKey(keys, ['מחוז', 'machoz', 'district']);
+          const sectorKey = this.findKey(keys, ['migzar.teur', 'migzar', 'מגזר']);
+          const supervisionKey = this.findKey(keys, ['סוג פיקוח', 'פיקוח', 'pikuach']);
+          const totalStudentsKey = this.findKey(keys, ['sach_talmidim', 'סה"כ תלמידים', 'סה״כ תלמידים']);
+          const full720Key = this.findKey(keys, ['האם ב 720 מלא', '720 מלא', 'ב 720 מלא', 'ב-720 מלא']);
+
+          const impKey = this.findKey(keys, ['מטמיעי אנגלית', 'מטמיע', 'צוות', 'מדריך', 'אחראי', 'נציג']);
           const providerKey = this.findKey(keys, ['שם הספק', 'ספק', 'provider', 'sapak']);
 
           const movilFirstKey = this.findKey(keys, ['movil_shem_prati', 'movil_first', 'שם פרטי']);
           const movilLastKey = this.findKey(keys, ['movil_shem_mishpacha', 'movil_last', 'שם משפחה']);
-          const teacherKey = this.findKey(keys, ['movil_name', 'movil_full', 'שם המורה', 'מורה', 'איש קשר', 'שם מלא']);
+          const teacherKey = this.findKey(keys, ['movil_name', 'movil_full', 'שם המורה', 'איש קשר', 'שם מלא']);
           const phoneKey = this.findKey(keys, ['movil_phone_number', 'movil_phone', 'טלפון', 'נייד', 'phone']);
-          const phoneOwnerKey = this.findKey(keys, ['movil_tafkid', 'של מי', 'תפקיד', 'בעל הטלפון']);
+          const phoneOwnerKey = this.findKey(keys, ['movil_tafkid.teur', 'movil_tafkid', 'של מי', 'תפקיד', 'בעל הטלפון']);
           const emailKey = this.findKey(keys, ['movil_doar_elektrony', 'doar_elektrony', 'email', 'mail', 'מייל', 'דוא']);
+
+          const clean = (key, row) => (key && row[key] !== undefined && row[key] !== null ? String(row[key]).trim() : '');
 
           const parsed = rows
             .map(r => {
@@ -67,24 +79,28 @@ const ExcelParser = {
               if (!semel) return null;
 
               const phoneVal = phoneKey ? this.formatPhone(r[phoneKey]) : '';
-              const combinedMovilName = [
-                movilFirstKey ? String(r[movilFirstKey] || '').trim() : '',
-                movilLastKey ? String(r[movilLastKey] || '').trim() : ''
-              ].filter(Boolean).join(' ');
+              const combinedMovilName = [clean(movilFirstKey, r), clean(movilLastKey, r)]
+                .filter(Boolean)
+                .join(' ');
 
-              const finalTeacher = combinedMovilName || (teacherKey ? String(r[teacherKey] || '').trim() : '');
+              const finalTeacher = combinedMovilName || clean(teacherKey, r);
 
               return {
                 semel,
-                name: String(r[nameKey] || 'ללא שם').trim(),
-                city: cityKey ? String(r[cityKey] || '').trim() : '',
-                address: addressKey ? String(r[addressKey] || '').trim() : '',
-                implementer: impKey ? String(r[impKey] || 'לא משויך').trim() : 'לא משויך',
-                provider: providerKey ? String(r[providerKey] || '').trim() : '',
+                name: clean(nameKey, r) || 'ללא שם',
+                city: clean(cityKey, r),
+                address: clean(addressKey, r),
+                district: clean(districtKey, r),
+                sector: clean(sectorKey, r),
+                supervision: clean(supervisionKey, r),
+                totalStudents: clean(totalStudentsKey, r),
+                full720: clean(full720Key, r),
+                implementer: clean(impKey, r) || 'לא משויך',
+                provider: clean(providerKey, r),
                 excelTeacher: finalTeacher,
                 excelPhone: phoneVal,
-                excelPhoneOwner: phoneOwnerKey ? String(r[phoneOwnerKey] || '').trim() : '',
-                excelEmail: emailKey ? String(r[emailKey] || '').trim() : ''
+                excelPhoneOwner: clean(phoneOwnerKey, r),
+                excelEmail: clean(emailKey, r)
               };
             })
             .filter(Boolean);

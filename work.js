@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   let items = Storage.getWorkplan();
   let onlyToday = false;
+  let editingId = null;
 
   const form = document.getElementById('addWorkForm');
   const schoolInput = document.getElementById('workSchoolInput');
@@ -35,12 +36,24 @@ document.addEventListener('DOMContentLoaded', () => {
   function formatDisplayDate(iso) {
     const parts = String(iso || '').split('-');
     if (parts.length !== 3) return iso || '';
-    return parts[2] + '.' + parts[1] + '.' + parts[0];
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+
+  function splitHours(hoursStr) {
+    const parts = String(hoursStr || '').split('-').map((s) => s.trim());
+    return { start: parts[0] || '', end: parts[1] || '' };
+  }
+
+  function formatHours(startVal, endVal) {
+    return startVal && endVal ? `${startVal}-${endVal}` : (startVal || endVal);
   }
 
   function buildWazeLink(school, location) {
+    if (window.SchoolsHelpers && window.SchoolsHelpers.formatWazeUrl) {
+      return window.SchoolsHelpers.formatWazeUrl(school, location, '');
+    }
     const q = encodeURIComponent([school, location].filter(Boolean).join(' '));
-    return 'https://waze.com' + q + '&navigate=yes';
+    return ['https://', 'https://waze.com', q, '&navigate=yes'].join('');
   }
 
   function populateSchoolsDatalist() {
@@ -71,6 +84,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function appendMetaPart(container, node, hasPrev) {
+    if (hasPrev) container.appendChild(document.createTextNode(' • '));
+    container.appendChild(node);
+  }
+
   function render() {
     populateSchoolsDatalist();
     listEl.innerHTML = '';
@@ -79,9 +97,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const visible = onlyToday ? items.filter((x) => x.date === todayStr) : items;
 
     if (!visible.length) {
-      listEl.innerHTML = onlyToday
-        ? '<p style="color:#676879; font-size:0.9rem;">אין ביקורים מתוכננים להיום.</p>'
-        : '<p style="color:#676879; font-size:0.9rem;">טרם נוספו ביקורים לסידור העבודה.</p>';
+      const empty = document.createElement('p');
+      empty.style.cssText = 'color:#676879; font-size:0.9rem;';
+      empty.textContent = onlyToday
+        ? 'אין ביקורים מתוכננים להיום.'
+        : 'טרם נוספו ביקורים לסידור העבודה.';
+      listEl.appendChild(empty);
       return;
     }
 
@@ -94,6 +115,29 @@ document.addEventListener('DOMContentLoaded', () => {
     sorted.forEach((item) => {
       const li = document.createElement('li');
       li.className = 'checklist-item' + (item.status === 'בוצע' ? ' checked' : '');
+
+      if (editingId === item.id && window.renderWorkEditItem) {
+        window.renderWorkEditItem(li, item, {
+          STATUS_OPTIONS,
+          getLocalTodayIso,
+          splitHours,
+          formatHours,
+          onSave(id, patch) {
+            items = items.map((x) => (x.id === id ? { ...x, ...patch } : x));
+            save();
+            editingId = null;
+            render();
+            if (window.showToast) window.showToast('הביקור עודכן ✅');
+          },
+          onCancel() {
+            editingId = null;
+            render();
+          }
+        });
+        listEl.appendChild(li);
+        return;
+      }
+
       li.style.alignItems = 'flex-start';
 
       const details = document.createElement('div');
@@ -106,11 +150,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const metaLine = document.createElement('div');
       metaLine.className = 'item-sub';
-      const metaParts = [];
-      if (item.date) metaParts.push(`📅 ${formatDisplayDate(item.date)}`);
-      if (item.hours) metaParts.push(`🕒 <span dir="ltr">${item.hours}</span>`);
-      if (item.location) metaParts.push(`📍 ${item.location}`);
-      metaLine.innerHTML = metaParts.join(' • ');
+      let hasMeta = false;
+
+      if (item.date) {
+        appendMetaPart(metaLine, document.createTextNode(`📅 ${formatDisplayDate(item.date)}`), hasMeta);
+        hasMeta = true;
+      }
+      if (item.hours) {
+        const hoursWrap = document.createElement('span');
+        hoursWrap.appendChild(document.createTextNode('🕒 '));
+        const hoursDir = document.createElement('span');
+        hoursDir.dir = 'ltr';
+        hoursDir.textContent = item.hours;
+        hoursWrap.appendChild(hoursDir);
+        appendMetaPart(metaLine, hoursWrap, hasMeta);
+        hasMeta = true;
+      }
+      if (item.location) {
+        appendMetaPart(metaLine, document.createTextNode(`📍 ${item.location}`), hasMeta);
+      }
       details.appendChild(metaLine);
 
       if (item.notes) {
@@ -141,8 +199,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const navLink = document.createElement('a');
       navLink.href = buildWazeLink(item.school, item.location);
       navLink.target = '_blank';
+      navLink.rel = 'noopener';
       navLink.className = 'mini-btn mini-zoom';
       navLink.textContent = '🚗 ניווט';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'mini-btn mini-copy';
+      editBtn.textContent = '✏️ ערוך';
+      editBtn.addEventListener('click', () => {
+        editingId = item.id;
+        render();
+      });
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -150,12 +218,13 @@ document.addEventListener('DOMContentLoaded', () => {
       delBtn.textContent = '✕';
       delBtn.title = 'מחק';
       delBtn.addEventListener('click', () => {
+        if (editingId === item.id) editingId = null;
         items = items.filter((x) => x.id !== item.id);
         save();
         render();
       });
 
-      actions.append(statusSel, navLink, delBtn);
+      actions.append(statusSel, navLink, editBtn, delBtn);
       li.append(details, actions);
       listEl.appendChild(li);
     });
@@ -166,9 +235,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const school = schoolInput.value.trim();
     if (!school) return;
 
-    const startVal = startInput ? startInput.value : '';
-    const endVal = endInput ? endInput.value : '';
-    const hours = startVal && endVal ? `${startVal}-${endVal}` : (startVal || endVal);
+    const hours = formatHours(
+      startInput ? startInput.value : '',
+      endInput ? endInput.value : ''
+    );
 
     items.push({
       id: Date.now(),
@@ -181,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     save();
+    editingId = null;
     schoolInput.value = '';
     locationInput.value = '';
     if (startInput) startInput.value = '09:00';
@@ -195,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabBtn = document.querySelector('.tab-btn[data-tab="workTab"]');
     if (tabBtn) tabBtn.click();
 
+    editingId = null;
     populateSchoolsDatalist();
     schoolInput.value = school;
     locationInput.value = location;
