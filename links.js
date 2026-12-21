@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const titleInput = document.getElementById('linkTitleInput');
   const urlInput = document.getElementById('linkUrlInput');
   const listEl = document.getElementById('linksList');
+  const sortSelect = document.getElementById('linkSortSelect');
 
   if (!form || !listEl) return;
 
@@ -22,14 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    links.forEach((item) => {
+    const visibleLinks = [...links];
+    if (sortSelect && sortSelect.value === 'alpha') {
+      visibleLinks.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
+    }
+
+    visibleLinks.forEach((item) => {
       const li = document.createElement('li');
       li.className = 'checklist-item';
-      li.style.flexDirection = 'column';
-      li.style.alignItems = 'stretch';
-
-      const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;';
 
       const info = document.createElement('div');
       info.className = 'item-details';
@@ -66,56 +67,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       actions.append(openLink, delBtn);
-      topRow.append(info, actions);
-
-      const credsRow = document.createElement('div');
-      credsRow.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;';
-
-      const userInput = document.createElement('input');
-      userInput.type = 'text';
-      userInput.className = 'phone-input';
-      userInput.placeholder = 'שם משתמש...';
-      userInput.value = item.username || '';
-      userInput.addEventListener('change', () => {
-        links = links.map((x) => (x.id === item.id ? { ...x, username: userInput.value.trim() } : x));
-        save();
-        notify('שם המשתמש נשמר ✅');
-      });
-
-      const passInput = document.createElement('input');
-      passInput.type = 'password';
-      passInput.className = 'phone-input';
-      passInput.placeholder = 'סיסמה...';
-      passInput.value = item.password || '';
-      passInput.addEventListener('change', () => {
-        links = links.map((x) => (x.id === item.id ? { ...x, password: passInput.value } : x));
-        save();
-        notify('הסיסמה נשמרה ✅');
-      });
-
-      const togglePassBtn = document.createElement('button');
-      togglePassBtn.type = 'button';
-      togglePassBtn.className = 'mini-btn mini-copy';
-      togglePassBtn.textContent = '👁 הצג';
-      togglePassBtn.addEventListener('click', () => {
-        const isHidden = passInput.type === 'password';
-        passInput.type = isHidden ? 'text' : 'password';
-        togglePassBtn.textContent = isHidden ? '🙈 הסתר' : '👁 הצג';
-      });
-
-      const copyPassBtn = document.createElement('button');
-      copyPassBtn.type = 'button';
-      copyPassBtn.className = 'mini-btn mini-copy';
-      copyPassBtn.textContent = '📋 העתק סיסמה';
-      copyPassBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText(passInput.value || '');
-        notify('הסיסמה הועתקה 📋');
-      });
-
-      credsRow.append(userInput, passInput, togglePassBtn, copyPassBtn);
-      li.append(topRow, credsRow);
+      li.append(info, actions);
       listEl.appendChild(li);
     });
+  }
+
+  if (sortSelect) {
+    sortSelect.addEventListener('change', renderLinks);
   }
 
   form.addEventListener('submit', (e) => {
@@ -128,9 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
     links.push({
       id: Date.now(),
       title,
-      url,
-      username: '',
-      password: ''
+      url
     });
 
     save();

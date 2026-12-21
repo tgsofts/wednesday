@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>wednesday | ניהול הטמעות 720</title>
   <link rel="stylesheet" href="style.css" />
-  <script type="text/javascript" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="text/javascript" src="https://sheetjs.com"></script>
 </head>
 <body>
 
@@ -141,7 +141,7 @@
           <button type="button" id="quickWaBtn" class="btn btn-outline">💬 וואטסאפ מהיר</button>
         </form>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר או טלפון..." style="flex:1; min-width:200px; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem;" />
           <select id="phoneSortSelect" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff; font-size:0.9rem; cursor:pointer;">
             <option value="default">מיון: אחרונים שנוספו</option>
@@ -150,16 +150,19 @@
           </select>
         </div>
 
-
         <ul id="phonesList" class="checklist-list"></ul>
       </div>
     </section>
 
-    <!-- טאב 5: לינקים ופרטי התחברות -->
+    <!-- טאב 5: לינקים -->
     <section id="linksTab" class="tab-content">
       <div class="checklist-card" style="max-width: 760px;">
         <div class="checklist-header">
-          <h2>🔗 לינקים ופרטי התחברות</h2>
+          <h2>🔗 לינקים שימושיים</h2>
+          <select id="linkSortSelect" style="padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:#fff; font-size:0.9rem; cursor:pointer;">
+            <option value="default">מיון: אחרונים שנוספו</option>
+            <option value="alpha">מיון: לפי א'-ב'</option>
+          </select>
         </div>
 
         <form id="addLinkForm" class="multi-input-form">
@@ -188,12 +191,11 @@
   <script src="schools-helpers.js"></script>
   <script src="schools-card.js"></script>
   <script src="schools.js"></script>
-    <script src="work-edit.js"></script>
+  <script src="work-edit.js"></script>
   <script src="work.js"></script>
-
   <script src="checklist.js"></script>
   <script src="links.js"></script>
-    <script src="backup.js"></script>
+  <script src="backup.js"></script>
   <script src="phones.js"></script>
 
 </body>
