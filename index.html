@@ -141,7 +141,15 @@
           <button type="button" id="quickWaBtn" class="btn btn-outline">💬 וואטסאפ מהיר</button>
         </form>
 
-        <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר או טלפון..." style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem; margin-bottom:12px;" />
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר או טלפון..." style="flex:1; min-width:200px; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem;" />
+          <select id="phoneSortSelect" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff; font-size:0.9rem; cursor:pointer;">
+            <option value="default">מיון: אחרונים שנוספו</option>
+            <option value="school">מיון: לפי בית ספר (א-ת)</option>
+            <option value="name">מיון: לפי שם (א-ת)</option>
+          </select>
+        </div>
+
 
         <ul id="phonesList" class="checklist-list"></ul>
       </div>
@@ -185,6 +193,8 @@
 
   <script src="checklist.js"></script>
   <script src="links.js"></script>
-  <script src="extra.js"></script>
+    <script src="backup.js"></script>
+  <script src="phones.js"></script>
+
 </body>
 </html>
