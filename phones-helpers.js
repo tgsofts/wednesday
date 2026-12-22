@@ -30,16 +30,15 @@ window.PhonesHelpers = {
     }
   },
 
-    async openWhatsApp(phone, contactName, rawBody) {
+      async openWhatsApp(phone, contactName, rawBody) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return;
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
 
     await this.copyMessage(contactName, rawBody);
-    const webUrl = `https://whatsapp.com{intl}`;
-    const win = window.open(webUrl, 'wednesday_wa_window');
-    if (win) win.focus();
+    window.location.href = 'whatsapp://send?phone=' + intl;
   },
+
 
 
   filterAndSort(phones, query, sortBy) {
