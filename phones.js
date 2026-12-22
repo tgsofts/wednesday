@@ -12,12 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.showToast) window.showToast(msg);
   }
 
-  function formatWa(phone) {
+   function formatWa(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return 'https://wa.me' + intl;
+    return 'https://' + 'wa.me/' + intl;
   }
+
 
   function getSortedAndFilteredPhones() {
     const q = phoneSearchInput ? phoneSearchInput.value.trim().toLowerCase() : '';
