@@ -17,18 +17,28 @@ window.PhonesHelpers = {
     return `${greeting}\n${body}`;
   },
 
-   formatWaUrl(phone, contactName, rawBody) {
+   
+
+    formatWaUrl(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    const msg = this.buildMessage(contactName, rawBody);
-    const textParam = msg ? '&text=' + encodeURIComponent(msg) : '';
-    return `whatsapp://send?phone=${intl}${textParam}`;
+    return `whatsapp://send?phone=${intl}`;
   },
 
-  openWhatsApp(waUrl) {
-    if (!waUrl) return;
-    window.location.href = waUrl;
+  async openWhatsApp(phone, contactName, rawBody) {
+    const url = this.formatWaUrl(phone);
+    if (!url) return;
+
+    const fullMsg = this.buildMessage(contactName, rawBody);
+    if (fullMsg && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(fullMsg);
+        if (window.showToast) window.showToast('ההודעה הועתקה! לחץ Ctrl+V בוואטסאפ 📋');
+      } catch (e) {}
+    }
+
+    window.location.href = url;
   },
 
 
