@@ -5,20 +5,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const phonesListEl = document.getElementById('phonesList');
   const phoneSearchInput = document.getElementById('phoneSearchInput');
   const phoneSortSelect = document.getElementById('phoneSortSelect');
+  const customMsgInput = document.getElementById('phoneCustomMsgInput');
 
   if (!phonesListEl) return;
+
+  // טעינה ושמירה אוטומטית של תבנית ההודעה בזיכרון המקומי
+  const MSG_STORAGE_KEY = 'wednesday_phones_custom_msg';
+  if (customMsgInput) {
+    customMsgInput.value = localStorage.getItem(MSG_STORAGE_KEY) || '';
+    customMsgInput.addEventListener('input', () => {
+      localStorage.setItem(MSG_STORAGE_KEY, customMsgInput.value);
+    });
+  }
 
   function notify(msg) {
     if (window.showToast) window.showToast(msg);
   }
 
-   function formatWa(phone) {
+  function buildWhatsAppMessage(contactName) {
+    const rawBody = customMsgInput ? customMsgInput.value.trim() : '';
+    const cleanName = (contactName || '').trim();
+    if (!rawBody) return '';
+    const greeting = cleanName ? `שלום ${cleanName},` : 'שלום,';
+    return `${greeting}\n${rawBody}`;
+  }
+
+  function formatWa(phone, contactName = '') {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return 'https://' + 'wa.me/' + intl;
+    const msg = buildWhatsAppMessage(contactName);
+    const query = msg ? '?text=' + encodeURIComponent(msg) : '';
+    return ['https://', 'wa.me/', intl, query].join('');
   }
-
 
   function getSortedAndFilteredPhones() {
     const q = phoneSearchInput ? phoneSearchInput.value.trim().toLowerCase() : '';
@@ -169,15 +188,16 @@ document.addEventListener('DOMContentLoaded', () => {
       callLink.textContent = '📞 חיוג';
       actions.appendChild(callLink);
 
-      const waUrl = formatWa(p.number);
-      if (waUrl) {
-        const waLink = document.createElement('a');
-        waLink.href = waUrl;
-        waLink.target = '_blank';
-        waLink.rel = 'noopener';
-        waLink.className = 'mini-btn btn-wa';
-        waLink.textContent = '💬 וואטסאפ';
-        actions.appendChild(waLink);
+      if (formatWa(p.number, p.name)) {
+        const waBtn = document.createElement('button');
+        waBtn.type = 'button';
+        waBtn.className = 'mini-btn btn-wa';
+        waBtn.textContent = '💬 וואטסאפ';
+        waBtn.addEventListener('click', () => {
+          const waUrl = formatWa(p.number, p.name);
+          if (waUrl) window.open(waUrl, '_blank', 'noopener');
+        });
+        actions.appendChild(waBtn);
       }
 
       const editBtn = document.createElement('button');
@@ -237,6 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const quickCallBtn = document.getElementById('quickCallBtn');
   const quickWaBtn = document.getElementById('quickWaBtn');
   const phoneNumInput = document.getElementById('phoneNumberInput');
+  const phoneNameInput = document.getElementById('phoneNameInput');
 
   if (quickCallBtn && phoneNumInput) {
     quickCallBtn.addEventListener('click', () => {
@@ -248,7 +269,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (quickWaBtn && phoneNumInput) {
     quickWaBtn.addEventListener('click', () => {
-      const waUrl = formatWa(phoneNumInput.value);
+      const contactName = phoneNameInput ? phoneNameInput.value.trim() : '';
+      const waUrl = formatWa(phoneNumInput.value, contactName);
       if (!waUrl) return notify('הקלד קודם מספר טלפון');
       window.open(waUrl, '_blank', 'noopener');
     });
