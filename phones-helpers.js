@@ -17,30 +17,27 @@ window.PhonesHelpers = {
     return `${greeting}\n${body}`;
   },
 
-   
-
-    formatWaUrl(phone) {
-    const digits = String(phone || '').replace(/\D/g, '');
-    if (!digits) return '';
-    const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-    return `whatsapp://send?phone=${intl}`;
+  async copyMessage(contactName, rawBody) {
+    const text = this.buildMessage(contactName, rawBody);
+    if (!text) return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (window.showToast) window.showToast('ההודעה הועתקה! הדבק בוואטסאפ (Ctrl+V) 📋');
+      return true;
+    } catch (e) {
+      if (window.showToast) window.showToast('לא ניתן להעתיק אוטומטית');
+      return false;
+    }
   },
 
   async openWhatsApp(phone, contactName, rawBody) {
-    const url = this.formatWaUrl(phone);
-    if (!url) return;
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (!digits) return;
+    const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
 
-    const fullMsg = this.buildMessage(contactName, rawBody);
-    if (fullMsg && navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(fullMsg);
-        if (window.showToast) window.showToast('ההודעה הועתקה! לחץ Ctrl+V בוואטסאפ 📋');
-      } catch (e) {}
-    }
-
-    window.location.href = url;
+    await this.copyMessage(contactName, rawBody);
+    window.location.href = `whatsapp://send?phone=${intl}`;
   },
-
 
   filterAndSort(phones, query, sortBy) {
     const q = (query || '').trim().toLowerCase();

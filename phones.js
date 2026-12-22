@@ -74,13 +74,17 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="item-actions">
           <a href="tel:${p.number}" class="mini-btn btn-call">📞 חיוג</a>
           <button type="button" class="mini-btn btn-wa wa-btn">💬 וואטסאפ</button>
+          <button type="button" class="mini-btn mini-copy copy-msg-btn">📋 הודעה</button>
           <button type="button" class="mini-btn mini-copy edit-btn">✏️ ערוך</button>
           <button type="button" class="delete-task-btn del-btn" title="מחק">✕</button>
         </div>
       `;
 
       li.querySelector('.wa-btn').onclick = () => {
-        PhonesHelpers.openWhatsApp(PhonesHelpers.formatWaUrl(p.number, p.name, getMsg()));
+        PhonesHelpers.openWhatsApp(p.number, p.name, getMsg());
+      };
+      li.querySelector('.copy-msg-btn').onclick = () => {
+        PhonesHelpers.copyMessage(p.name, getMsg());
       };
       li.querySelector('.edit-btn').onclick = () => { editingId = p.id; renderPhones(); };
       li.querySelector('.del-btn').onclick = () => {
@@ -135,9 +139,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (quickWaBtn && numInput) {
     quickWaBtn.onclick = () => {
-      const url = PhonesHelpers.formatWaUrl(numInput.value, nameInput ? nameInput.value : '', getMsg());
-      if (!url) return notify('הקלד קודם מספר טלפון');
-      PhonesHelpers.openWhatsApp(url);
+      const num = numInput.value.trim();
+      if (!num) return notify('הקלד קודם מספר טלפון');
+      PhonesHelpers.openWhatsApp(num, nameInput ? nameInput.value : '', getMsg());
     };
   }
 
