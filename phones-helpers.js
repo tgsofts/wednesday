@@ -30,14 +30,17 @@ window.PhonesHelpers = {
     }
   },
 
-  async openWhatsApp(phone, contactName, rawBody) {
+    async openWhatsApp(phone, contactName, rawBody) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return;
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
 
     await this.copyMessage(contactName, rawBody);
-    window.location.href = `whatsapp://send?phone=${intl}`;
+    const webUrl = `https://whatsapp.com{intl}`;
+    const win = window.open(webUrl, 'wednesday_wa_window');
+    if (win) win.focus();
   },
+
 
   filterAndSort(phones, query, sortBy) {
     const q = (query || '').trim().toLowerCase();
