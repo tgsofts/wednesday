@@ -17,20 +17,20 @@ window.PhonesHelpers = {
     return `${greeting}\n${body}`;
   },
 
-  formatWaUrl(phone, contactName, rawBody) {
+   formatWaUrl(phone, contactName, rawBody) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '';
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
     const msg = this.buildMessage(contactName, rawBody);
-    const query = msg ? '?text=' + encodeURIComponent(msg) : '';
-    return ['https://', 'wa.me/', intl, query].join('');
+    const textParam = msg ? '&text=' + encodeURIComponent(msg) : '';
+    return `whatsapp://send?phone=${intl}${textParam}`;
   },
 
   openWhatsApp(waUrl) {
     if (!waUrl) return;
-    const win = window.open(waUrl, 'wednesday_wa_window');
-    if (win) win.focus();
+    window.location.href = waUrl;
   },
+
 
   filterAndSort(phones, query, sortBy) {
     const q = (query || '').trim().toLowerCase();
