@@ -30,14 +30,13 @@ window.PhonesHelpers = {
     }
   },
 
-      async openWhatsApp(phone, contactName, rawBody) {
+    openWhatsApp(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return;
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
-
-    await this.copyMessage(contactName, rawBody);
     window.location.href = 'whatsapp://send?phone=' + intl;
   },
+
 
 
 
