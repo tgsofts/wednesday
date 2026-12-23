@@ -132,9 +132,10 @@
           <h2>📞 ספר טלפונים מהיר (צוות / תמיכה / רכזים)</h2>
         </div>
 
-                <form id="addPhoneForm" class="multi-input-form">
+        <form id="addPhoneForm" class="multi-input-form">
           <input type="text" id="phoneNameInput" placeholder="שם / תפקיד..." required />
           <input type="text" id="phoneSchoolInput" list="schoolsDatalist" placeholder="בית ספר (אופציונלי)..." />
+          <input type="text" id="phoneProviderInput" placeholder="ספק (אופציונלי)..." />
           <input type="tel" id="phoneNumberInput" placeholder="מספר טלפון..." required />
           <button type="submit" class="btn btn-primary">+ הוסף</button>
           <button type="button" id="quickCallBtn" class="btn btn-outline">📞 חיוג מהיר</button>
@@ -149,7 +150,7 @@
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר או טלפון..." style="flex:1; min-width:200px; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem;" />
+          <input type="search" id="phoneSearchInput" placeholder="🔍 חיפוש לפי שם, בית ספר, ספק או טלפון..." style="flex:1; min-width:200px; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.95rem;" />
           <select id="phoneSortSelect" style="padding:10px; border:1px solid var(--border-color); border-radius:8px; background:#fff; font-size:0.9rem; cursor:pointer;">
             <option value="default">מיון: אחרונים שנוספו</option>
             <option value="school">מיון: לפי בית ספר (א-ת)</option>
@@ -157,8 +158,13 @@
           </select>
         </div>
 
-
         <ul id="phonesList" class="checklist-list"></ul>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: center;">
+          <button type="button" id="exportPhonesWaBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 11px; font-size: 0.95rem; background: var(--monday-green);">
+            📤 סכם את כל הרשימה ושלח בוואטסאפ
+          </button>
+        </div>
       </div>
     </section>
 

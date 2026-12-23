@@ -30,15 +30,43 @@ window.PhonesHelpers = {
     }
   },
 
-    openWhatsApp(phone) {
+  openWhatsApp(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return;
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
     window.location.href = 'whatsapp://send?phone=' + intl;
   },
 
+  buildSummaryMessage(phones) {
+    const today = new Date().toLocaleDateString('he-IL');
+    const header = `📋 *סיכום ספר טלפונים ומעקב - ${today}* (${phones.length} רשומות)\n\n`;
 
+    const blocks = phones.map((p, idx) => {
+      const lines = [`*${idx + 1}. ${p.name || 'ללא שם'}*`];
+      if (p.school) lines.push(`🏫 בית ספר: ${p.school}`);
+      if (p.number) lines.push(`📞 טלפון: ${p.number}`);
+      if (p.provider) lines.push(`📦 ספק: ${p.provider}`);
 
+      const cbCallback = p.cbCallback ? '✅' : '⬜';
+      const cbProviderSettings = p.cbProviderSettings ? '✅' : '⬜';
+      const cbSingleSignOn = p.cbSingleSignOn ? '✅' : '⬜';
+
+      lines.push(`${cbCallback} מתקשרים חזרה | ${cbProviderSettings} הגדרות ספק | ${cbSingleSignOn} התחברות אחידה`);
+      return lines.join('\n');
+    });
+
+    return header + blocks.join('\n\n──────────────\n\n');
+  },
+
+  shareSummaryWhatsApp(phones) {
+    if (!phones || !phones.length) {
+      if (window.showToast) window.showToast('אין נתונים לסיכום ברשימה');
+      return;
+    }
+    const text = this.buildSummaryMessage(phones);
+    const url = 'https://wa.me' + encodeURIComponent(text);
+    window.open(url, '_blank', 'noopener');
+  },
 
   filterAndSort(phones, query, sortBy) {
     const q = (query || '').trim().toLowerCase();
@@ -49,6 +77,7 @@ window.PhonesHelpers = {
           const textMatch =
             (p.name || '').toLowerCase().includes(q) ||
             (p.school || '').toLowerCase().includes(q) ||
+            (p.provider || '').toLowerCase().includes(q) ||
             String(p.number || '').toLowerCase().includes(q);
           const digitMatch = qDigits && String(p.number || '').replace(/\D/g, '').includes(qDigits);
           return textMatch || digitMatch;
