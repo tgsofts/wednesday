@@ -22,7 +22,7 @@ window.PhonesHelpers = {
     if (!text) return false;
     try {
       await navigator.clipboard.writeText(text);
-      if (window.showToast) window.showToast('ההודעה הועתקה! הדבק בוואטסאפ (Ctrl+V) 📋');
+      if (window.showToast) window.showToast('ההודעה הועתקה! הדבק בוואטסאפ (Ctrl+V) \u{1F4CB}');
       return true;
     } catch (e) {
       if (window.showToast) window.showToast('לא ניתן להעתיק אוטומטית');
@@ -39,19 +39,27 @@ window.PhonesHelpers = {
 
   buildSummaryMessage(phones) {
     const today = new Date().toLocaleDateString('he-IL');
-    const header = `📋 *סיכום ספר טלפונים ומעקב - ${today}* (${phones.length} רשומות)\n\n`;
+    const icClipboard = '\u{1F4CB}';
+    const icPerson = '\u{1F464}';
+    const icSchool = '\u{1F3EB}';
+    const icPhone = '\u{1F4DE}';
+    const icBox = '\u{1F4E6}';
+    const icCheck = '\u2705';
+    const icEmpty = '\u2B1C';
+
+    const header = `${icClipboard} *סיכום ספר טלפונים ומעקב - ${today}* (${phones.length} רשומות)\n\n`;
 
     const blocks = phones.map((p, idx) => {
-      const lines = [`*${idx + 1}. ${p.name || 'ללא שם'}*`];
-      if (p.school) lines.push(`🏫 בית ספר: ${p.school}`);
-      if (p.number) lines.push(`📞 טלפון: ${p.number}`);
-      if (p.provider) lines.push(`📦 ספק: ${p.provider}`);
+      const lines = [`${icPerson} *${idx + 1}. ${p.name || 'ללא שם'}*`];
+      if (p.school) lines.push(`${icSchool} בית ספר: ${p.school}`);
+      if (p.number) lines.push(`${icPhone} טלפון: ${p.number}`);
+      if (p.provider) lines.push(`${icBox} ספק: ${p.provider}`);
 
-      const cbCallback = p.cbCallback ? '✅' : '⬜';
-      const cbProviderSettings = p.cbProviderSettings ? '✅' : '⬜';
-      const cbSingleSignOn = p.cbSingleSignOn ? '✅' : '⬜';
+      const cbCallback = p.cbCallback ? icCheck : icEmpty;
+      const cbProviderSettings = p.cbProviderSettings ? icCheck : icEmpty;
+      const cbSingleSignOn = p.cbSingleSignOn ? icCheck : icEmpty;
 
-      lines.push(`${cbCallback} מתקשרים חזרה | ${cbProviderSettings} הגדרות ספק | ${cbSingleSignOn} התחברות אחידה`);
+      lines.push(`${cbCallback} מתקשרים חזרה  |  ${cbProviderSettings} הגדרות ספק  |  ${cbSingleSignOn} התחברות אחידה`);
       return lines.join('\n');
     });
 
