@@ -64,7 +64,8 @@ window.PhonesHelpers = {
       return;
     }
     const text = this.buildSummaryMessage(phones);
-    const url = 'https://wa.me' + encodeURIComponent(text);
+    const params = new URLSearchParams({ text });
+    const url = ['https://', 'wa.me/', '?', params.toString()].join('');
     window.open(url, '_blank', 'noopener');
   },
 
