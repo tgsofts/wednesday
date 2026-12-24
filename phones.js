@@ -97,6 +97,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </label>
       `).join('');
 
+      const smallBoxStyle = 'width:95px; padding:4px 8px; font-size:0.85rem;';
+
       li.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="item-details">
@@ -114,10 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:8px; border-top:1px dashed var(--border-color); font-size:0.85rem;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="color:var(--text-muted); font-weight:600;">📦 ספק:</span>
-            <input type="text" class="phone-input inline-provider-input" dir="rtl" placeholder="שם ספק..." value="${p.provider || ''}" style="width:150px; padding:4px 8px; font-size:0.85rem;" />
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:8px; border-top:1px dashed var(--border-color); font-size:0.85rem;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="text" class="phone-input inline-text-input" data-field="provider" dir="rtl" placeholder="ספק..." value="${p.provider || ''}" style="${smallBoxStyle}" />
+            <input type="text" class="phone-input inline-text-input" data-field="note2" dir="rtl" placeholder="שדה 2..." value="${p.note2 || ''}" style="${smallBoxStyle}" />
+            <input type="text" class="phone-input inline-text-input" data-field="note3" dir="rtl" placeholder="שדה 3..." value="${p.note3 || ''}" style="${smallBoxStyle}" />
           </div>
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
@@ -126,8 +129,10 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
-      li.querySelector('.inline-provider-input').addEventListener('input', (e) => {
-        updateContact(p.id, { provider: e.target.value });
+      li.querySelectorAll('.inline-text-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          updateContact(p.id, { [inp.dataset.field]: e.target.value });
+        });
       });
 
       li.querySelectorAll('.contact-cb').forEach((cb) => {
@@ -185,6 +190,8 @@ document.addEventListener('DOMContentLoaded', () => {
         name: nameEl.value.trim(),
         school: schoolEl ? schoolEl.value.trim() : '',
         provider: providerEl ? providerEl.value.trim() : '',
+        note2: '',
+        note3: '',
         number: numEl.value.trim(),
         ...defaultCheckboxes
       });
