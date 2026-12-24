@@ -14,6 +14,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const notify = (msg) => window.showToast && window.showToast(msg);
   const getMsg = () => (msgInput ? msgInput.value : '');
 
+  const CHECKBOX_KEYS = [
+    'cbCallback',
+    'cbProviderSettings',
+    'cbSingleSignOn',
+    'cbStep4',
+    'cbStep5',
+    'cbStep6',
+    'cbStep7',
+    'cbStep8',
+    'cbStep9',
+    'cbStep10'
+  ];
+
   function getVisiblePhones() {
     return PhonesHelpers.filterAndSort(
       phones,
@@ -78,6 +91,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const checkboxesHtml = CHECKBOX_KEYS.map((key, index) => `
+        <label style="display:inline-flex; align-items:center; cursor:pointer; user-select:none;" title="שלב ${index + 1}">
+          <input type="checkbox" class="contact-cb" data-key="${key}" ${p[key] ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green); cursor:pointer;" />
+        </label>
+      `).join('');
+
       li.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="item-details">
@@ -101,30 +120,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="text" class="phone-input inline-provider-input" dir="rtl" placeholder="שם ספק..." value="${p.provider || ''}" style="width:150px; padding:4px 8px; font-size:0.85rem;" />
           </div>
 
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <input type="checkbox" class="cb-callback" ${p.cbCallback ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            
-          </label>
-
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <input type="checkbox" class="cb-provider-settings" ${p.cbProviderSettings ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            
-          </label>
-
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            
-          </label>
-
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            
-          </label>
-
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            
-          </label>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            ${checkboxesHtml}
+          </div>
         </div>
       `;
 
@@ -132,16 +130,10 @@ document.addEventListener('DOMContentLoaded', () => {
         updateContact(p.id, { provider: e.target.value });
       });
 
-      li.querySelector('.cb-callback').addEventListener('change', (e) => {
-        updateContact(p.id, { cbCallback: e.target.checked });
-      });
-
-      li.querySelector('.cb-provider-settings').addEventListener('change', (e) => {
-        updateContact(p.id, { cbProviderSettings: e.target.checked });
-      });
-
-      li.querySelector('.cb-sso').addEventListener('change', (e) => {
-        updateContact(p.id, { cbSingleSignOn: e.target.checked });
+      li.querySelectorAll('.contact-cb').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          updateContact(p.id, { [cb.dataset.key]: e.target.checked });
+        });
       });
 
       li.querySelector('.copy-num-btn').onclick = () => {
@@ -183,15 +175,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const providerEl = document.getElementById('phoneProviderInput');
       const numEl = document.getElementById('phoneNumberInput');
 
+      const defaultCheckboxes = {};
+      CHECKBOX_KEYS.forEach((key) => {
+        defaultCheckboxes[key] = false;
+      });
+
       phones.push({
         id: Date.now(),
         name: nameEl.value.trim(),
         school: schoolEl ? schoolEl.value.trim() : '',
         provider: providerEl ? providerEl.value.trim() : '',
         number: numEl.value.trim(),
-        cbCallback: false,
-        cbProviderSettings: false,
-        cbSingleSignOn: false
+        ...defaultCheckboxes
       });
       Storage.savePhones(phones);
       nameEl.value = '';
