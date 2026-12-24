@@ -103,17 +103,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <input type="checkbox" class="cb-callback" ${p.cbCallback ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            <span>מתקשרים חזרה</span>
+            
           </label>
 
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <input type="checkbox" class="cb-provider-settings" ${p.cbProviderSettings ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            <span>הגדרות ספק</span>
+            
           </label>
 
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
-            <span>התחברות אחידה</span>
+            
           </label>
         </div>
       `;
