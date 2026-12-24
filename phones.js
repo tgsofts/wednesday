@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('phoneSearchInput');
   const sortSelect = document.getElementById('phoneSortSelect');
   const msgInput = document.getElementById('phoneCustomMsgInput');
-  const exportWaBtn = document.getElementById('exportPhonesWaBtn');
 
   if (!listEl) return;
   PhonesHelpers.initCustomMessage(msgInput);
@@ -59,13 +58,15 @@ document.addEventListener('DOMContentLoaded', () => {
       li.className = 'checklist-item';
       li.style.cssText = 'flex-direction:column; align-items:stretch; gap:10px;';
 
+      const isGroup = PhonesHelpers.isGroupLink(p.number);
+
       if (editingId === p.id) {
         li.innerHTML = `
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" class="phone-input edit-name" dir="rtl" placeholder="שם / תפקיד..." value="${p.name || ''}" />
+            <input type="text" class="phone-input edit-name" dir="rtl" placeholder="שם / קבוצה..." value="${p.name || ''}" />
             <input type="text" list="schoolsDatalist" class="phone-input edit-school" dir="rtl" placeholder="בית ספר (אופציונלי)..." value="${p.school || ''}" />
             <input type="text" class="phone-input edit-provider" dir="rtl" placeholder="ספק..." value="${p.provider || ''}" />
-            <input type="tel" class="phone-input edit-num" placeholder="מספר טלפון..." value="${p.number || ''}" />
+            <input type="text" class="phone-input edit-num" placeholder="טלפון או קישור לקבוצה..." value="${p.number || ''}" />
           </div>
           <div class="item-actions">
             <button type="button" class="mini-btn btn-wa save-btn">✔ שמור</button>
@@ -75,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         li.querySelector('.save-btn').onclick = () => {
           const name = li.querySelector('.edit-name').value.trim();
           const num = li.querySelector('.edit-num').value.trim();
-          if (!name || !num) return notify('יש למלא שם ומספר טלפון');
+          if (!name || !num) return notify('יש למלא שם ומספר טלפון או קישור');
           updateContact(p.id, {
             name,
             school: li.querySelector('.edit-school').value.trim(),
@@ -84,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           editingId = null;
           renderPhones();
-          notify('איש הקשר עודכן ✅');
+          notify('הרשומה עודכנה ✅');
         };
         li.querySelector('.cancel-btn').onclick = () => { editingId = null; renderPhones(); };
         listEl.appendChild(li);
@@ -104,13 +105,16 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="item-details">
             <strong>${p.name}</strong>
             ${p.school ? `<span class="item-sub">🏫 ${p.school}</span>` : ''}
-            <span class="item-sub" dir="ltr">${p.number}</span>
+            ${isGroup
+              ? `<span class="item-sub" style="color:var(--monday-green); font-weight:600;">👥 קבוצת וואטסאפ</span>`
+              : `<span class="item-sub" dir="ltr">${p.number}</span>`
+            }
           </div>
           <div class="item-actions">
-            <button type="button" class="mini-btn btn-wa copy-num-btn">📋 מספר</button>
+            <button type="button" class="mini-btn btn-wa copy-num-btn">${isGroup ? '📋 קישור' : '📋 מספר'}</button>
             <button type="button" class="mini-btn mini-copy copy-msg-btn">💬 הודעה</button>
-            <button type="button" class="mini-btn mini-copy wa-btn" title="פתיחה ישירה (לנייד)">📲</button>
-            <a href="tel:${p.number}" class="mini-btn btn-call" title="חיוג">📞</a>
+            <button type="button" class="mini-btn mini-copy wa-btn" title="${isGroup ? 'פתיחת קבוצה בוואטסאפ' : 'פתיחה ישירה (לנייד)'}">📲</button>
+            ${!isGroup ? `<a href="tel:${p.number}" class="mini-btn btn-call" title="חיוג">📞</a>` : ''}
             <button type="button" class="mini-btn mini-copy edit-btn" title="ערוך">✏️</button>
             <button type="button" class="delete-task-btn del-btn" title="מחק">✕</button>
           </div>
@@ -143,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       li.querySelector('.copy-num-btn').onclick = () => {
         navigator.clipboard.writeText(p.number);
-        notify('המספר הועתק! לחץ Ctrl+N בוואטסאפ והדבק 📋');
+        notify(isGroup ? 'קישור הקבוצה הועתק 📋' : 'המספר הועתק! לחץ Ctrl+N בוואטסאפ והדבק 📋');
       };
       li.querySelector('.copy-msg-btn').onclick = () => {
         PhonesHelpers.copyMessage(p.name, getMsg());
@@ -164,12 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (searchInput) searchInput.addEventListener('input', renderPhones);
   if (sortSelect) sortSelect.addEventListener('change', renderPhones);
-
-  if (exportWaBtn) {
-    exportWaBtn.addEventListener('click', () => {
-      PhonesHelpers.shareSummaryWhatsApp(getVisiblePhones());
-    });
-  }
 
   const addForm = document.getElementById('addPhoneForm');
   if (addForm) {
@@ -202,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
       numEl.value = '';
       editingId = null;
       renderPhones();
-      notify('איש הקשר נשמר 📞');
+      notify('נשמר בהצלחה 📞');
     });
   }
 
@@ -214,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     quickCallBtn.onclick = () => {
       const num = numInput.value.trim();
       if (!num) return notify('הקלד קודם מספר טלפון');
+      if (PhonesHelpers.isGroupLink(num)) return notify('לא ניתן לחייג לקישור קבוצה');
       window.location.href = 'tel:' + num;
     };
   }
@@ -221,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (quickWaBtn && numInput) {
     quickWaBtn.onclick = () => {
       const num = numInput.value.trim();
-      if (!num) return notify('הקלד קודם מספר טלפון');
+      if (!num) return notify('הקלד קודם מספר טלפון או קישור');
       PhonesHelpers.openWhatsApp(num);
     };
   }

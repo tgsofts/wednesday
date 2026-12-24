@@ -9,6 +9,11 @@ window.PhonesHelpers = {
     });
   },
 
+  isGroupLink(value) {
+    const v = String(value || '').trim().toLowerCase();
+    return v.startsWith('http://') || v.startsWith('https://') || v.includes('https://whatsapp.com');
+  },
+
   buildMessage(contactName, rawBody) {
     const body = (rawBody || '').trim();
     if (!body) return '';
@@ -30,47 +35,20 @@ window.PhonesHelpers = {
     }
   },
 
-  openWhatsApp(phone) {
-    const digits = String(phone || '').replace(/\D/g, '');
+  openWhatsApp(target) {
+    const raw = String(target || '').trim();
+    if (!raw) return;
+
+    if (this.isGroupLink(raw)) {
+      const url = raw.startsWith('http') ? raw : 'https://' + raw;
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+
+    const digits = raw.replace(/\D/g, '');
     if (!digits) return;
     const intl = digits.startsWith('0') ? '972' + digits.slice(1) : digits;
     window.location.href = 'whatsapp://send?phone=' + intl;
-  },
-
-  buildSummaryMessage(phones) {
-    const today = new Date().toLocaleDateString('he-IL');
-    const header = `*סיכום ספר טלפונים ומעקב - ${today}* (${phones.length} רשומות)\n\n`;
-
-    const blocks = phones.map((p, idx) => {
-      const lines = [`${idx + 1}. *${p.name || 'ללא שם'}*`];
-      if (p.school) lines.push(`בית ספר: ${p.school}`);
-      if (p.number) lines.push(`טלפון: ${p.number}`);
-      if (p.provider) lines.push(`ספק: ${p.provider}`);
-
-      const checkedItems = [];
-      if (p.cbCallback) checkedItems.push('מתקשרים חזרה');
-      if (p.cbProviderSettings) checkedItems.push('הגדרות ספק');
-      if (p.cbSingleSignOn) checkedItems.push('התחברות אחידה');
-
-      if (checkedItems.length) {
-        lines.push(`סטטוס: ${checkedItems.join(' | ')}`);
-      }
-
-      return lines.join('\n');
-    });
-
-    return header + blocks.join('\n\n------------------\n\n');
-  },
-
-  shareSummaryWhatsApp(phones) {
-    if (!phones || !phones.length) {
-      if (window.showToast) window.showToast('אין נתונים לסיכום ברשימה');
-      return;
-    }
-    const text = this.buildSummaryMessage(phones);
-    const params = new URLSearchParams({ text });
-    const url = ['https://', 'wa.me/', '?', params.toString()].join('');
-    window.open(url, '_blank', 'noopener');
   },
 
   filterAndSort(phones, query, sortBy) {
@@ -83,6 +61,8 @@ window.PhonesHelpers = {
             (p.name || '').toLowerCase().includes(q) ||
             (p.school || '').toLowerCase().includes(q) ||
             (p.provider || '').toLowerCase().includes(q) ||
+            (p.note2 || '').toLowerCase().includes(q) ||
+            (p.note3 || '').toLowerCase().includes(q) ||
             String(p.number || '').toLowerCase().includes(q);
           const digitMatch = qDigits && String(p.number || '').replace(/\D/g, '').includes(qDigits);
           return textMatch || digitMatch;
