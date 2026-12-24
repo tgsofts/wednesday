@@ -115,6 +115,16 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
             
           </label>
+
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+            <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
+            
+          </label>
+
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+            <input type="checkbox" class="cb-sso" ${p.cbSingleSignOn ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--monday-green);" />
+            
+          </label>
         </div>
       `;
 
